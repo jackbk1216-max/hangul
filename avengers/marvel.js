@@ -99,6 +99,47 @@ function heroSvg(o, tier = 0) {
 }
 window.heroSvg = heroSvg;
 
+// ===== 아이언맨 마스크 (단계 0~4: 시제품 → 은색 → 클래식 → 강화 → 황금 오라) =====
+function ironMask(tier = 0) {
+  // 처음부터 빨강·금색 클래식. 글자를 모을수록 불빛 강화 → 황금 오라로 올라가요 (회색 시제품은 쓰지 않아요)
+  const id = 'im' + (++HU), t = [2, 2, 3, 3, 4][Math.min(4, tier)];
+  const P = [
+    { top: '#80848c', mid: '#989ea6', plate: '#b9bec6', trim: '#565a63', eye: '#bfe8ff' },
+    { top: '#aeb4bd', mid: '#c62828', plate: '#d9dde2', trim: '#8c9097', eye: '#d8f6ff' },
+    { top: '#c62828', mid: '#a31515', plate: '#f6c343', trim: '#7e1111', eye: '#e8fbff' },
+    { top: '#d32f2f', mid: '#b71c1c', plate: '#ffd54f', trim: '#ff8a00', eye: '#ffffff' },
+    { top: '#e53935', mid: '#c62828', plate: '#ffe082', trim: '#ffb300', eye: '#ffffff' },
+  ][t];
+  const outer = 'M100,16 C58,16 34,48 34,96 C34,128 48,156 64,176 L78,196 Q100,204 122,196 L136,176 C152,156 166,128 166,96 C166,48 142,16 100,16Z';
+  const plate = 'M58,64 C60,44 140,44 142,64 L148,112 C148,146 128,180 112,192 Q100,196 88,192 C72,180 52,146 52,112Z';
+  let s = `<defs>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.top}"/><stop offset="1" stop-color="${P.mid}"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${P.plate}"/><stop offset="1" stop-color="${P.plate}" stop-opacity=".78"/></linearGradient>
+    <radialGradient id="${id}g"><stop offset="0" stop-color="#fff7c0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd54f" stop-opacity="0"/></radialGradient>
+    <filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  if (t >= 3) s += `<circle cx="100" cy="112" r="${t >= 4 ? 104 : 94}" fill="url(#${id}g)" opacity="${t >= 4 ? .85 : .5}"/>`;
+  // 목 / 어깨
+  s += `<path d="M44,226 L64,190 H136 L156,226Z" fill="${P.trim}"/><path d="M64,190 H136" stroke="${P.plate}" stroke-width="3" opacity=".6"/>`;
+  if (t >= 1) s += `<circle cx="100" cy="216" r="10" fill="#bff3ff" filter="url(#${id}f)"/><circle cx="100" cy="216" r="5" fill="#fff"/>`;
+  // 헬멧 바깥
+  s += `<path d="${outer}" fill="url(#${id}a)" stroke="${P.trim}" stroke-width="3"/>`;
+  if (t >= 3) s += `<path d="${outer}" fill="none" stroke="${P.trim}" stroke-width="3" opacity=".9" filter="url(#${id}f)"/>`;
+  s += `<circle cx="36" cy="112" r="9" fill="${P.trim}"/><circle cx="164" cy="112" r="9" fill="${P.trim}"/>`;
+  // 열었을 때 보이는 안쪽 (토니 얼굴)
+  s += `<g class="inner"><path d="${plate}" fill="#1a1020"/><ellipse cx="100" cy="124" rx="40" ry="54" fill="#f2c9a0"/><ellipse cx="82" cy="112" rx="5" ry="6.5" fill="#2a1a10"/><ellipse cx="118" cy="112" rx="5" ry="6.5" fill="#2a1a10"/><path d="M78,98 L92,102 M122,98 L108,102" stroke="#3a2418" stroke-width="3.5" stroke-linecap="round"/><path d="M82,146 Q100,158 118,146" stroke="#3a2418" stroke-width="3" fill="none"/><path d="M88,150 Q100,170 112,150 Q100,156 88,150Z" fill="#3a2418"/></g>`;
+  // 페이스 플레이트
+  s += `<g class="fp"><path d="${plate}" fill="url(#${id}b)" stroke="${P.trim}" stroke-width="3"/>`;
+  s += `<path d="M100,22 V56" stroke="${P.trim}" stroke-width="4" stroke-linecap="round"/><path d="M64,68 Q100,50 136,68" stroke="#fff" stroke-width="3" fill="none" opacity=".4"/>`;
+  s += `<path d="M64,92 L94,100 L92,113 L68,107Z" fill="${P.eye}" class="eye" filter="url(#${id}f)"/><path d="M136,92 L106,100 L108,113 L132,107Z" fill="${P.eye}" class="eye" filter="url(#${id}f)"/>`;
+  s += `<path d="M72,128 L90,152 M128,128 L110,152" stroke="${P.trim}" stroke-width="2.6" opacity=".6" fill="none"/>`;
+  s += `<path d="M86,160 H114 M90,168 H110 M82,184 H118" stroke="${P.trim}" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
+  s += `<ellipse cx="78" cy="62" rx="22" ry="9" fill="#fff" opacity=".22" transform="rotate(-18 78 62)"/></g>`;
+  if (t === 0) s += [[48, 70], [152, 70], [44, 150], [156, 150]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#d9dde2" stroke="#4a4e57"/>`).join('');
+  return `<svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" class="ping ironmask" role="img" aria-label="아이언맨 마스크">${s}</svg>`;
+}
+window.ironMask = ironMask;
+
 // ===== 영웅 목록 =====
 const HERO_DEFS = (() => { const R = '#c62828', B = '#1e4fa3', G = '#f6c343'; return [
   // 대표 3명 (id 는 앱 안에서 쓰는 이름표라 diana / hachu / aurora 를 그대로 써요)
@@ -140,8 +181,10 @@ HERO_DEFS.forEach(h => {
   CHAR_LIST.push(o); CHAR_BY_ID[o.id] = o;
 });
 // 화보집 사진이 있는 친구는 사진을 써요 (없는 친구는 직접 그린 그림)
-['diana', 'tony', 'helmet', 'hachu', 'aurora', 'hulk', 'widow', 'hawk', 'spidey', 'rhodey', 'falcon', 'ant', 'wasp', 'strange', 'marvel', 'panther', 'shuri', 'okoye', 'starlord', 'rocket', 'groot', 'drax']
+['tony', 'helmet', 'hachu', 'aurora', 'hulk', 'widow', 'hawk', 'spidey', 'rhodey', 'falcon', 'ant', 'wasp', 'strange', 'marvel', 'panther', 'shuri', 'okoye', 'starlord', 'rocket', 'groot', 'drax']
   .forEach(id => { CHAR_BY_ID[id].img = 'assets/hero/' + id + '.jpg'; });
+// 아이언맨은 직접 그린 "마스크"(헬멧)로 보여줘요. 글자를 모을수록 슈트가 업그레이드돼요 (사진은 토니 스타크·헬멧 카드에 있어요)
+CHAR_BY_ID.diana.maskArt = true; delete CHAR_BY_ID.diana.img;
 // 주인공 5총사: 아이언맨(안내자) · 스파이더맨 · 토르 · 캡틴 아메리카 · 헐크
 ['spidey', 'hulk'].forEach(id => { CHAR_BY_ID[id].rep = true; REPS.push(CHAR_BY_ID[id]); });
 
@@ -180,10 +223,36 @@ const EXTRA = [], EXTRA_SEASONS = [];
 
 // ===== 문구·소리·화면 설정 =====
 LEV_SAY.length = 0; LEV_SAY.push('헐크가 힘내래요! 💪', '헐크도 응원해요!', '다시 해보자! 우리 같이!');
-window.TT_DECOS = ['⚡', '🔧', '🛡️', '💥', '⭐'];   // 아이언맨이 글자를 모을수록 슈트가 업그레이드돼요
+window.TT_DECOS = ['⚡', '🔧', '✨', '💥', '⭐'];   // 아이언맨이 글자를 모을수록 슈트가 업그레이드돼요
+// 칭찬·힌트·응원 문구도 자비스 / 슈트 느낌으로
+PRAISE.length = 0; PRAISE.push('미션 완료!', '리펄서 명중!', '슈트 가동 성공!', '아크 리액터 충전 완료!', '최고예요, 영웅!', '시스템 정상! 대단해요!');
+HINT.length = 0; HINT.push('반짝이는 점에서 출발!', '화살표 방향으로 발사!', '스캔 완료! 여기서 시작해요!', '천천히 쓱~');
+CHEER.length = 0; CHEER.push('괜찮아요, 슈트 재가동!', '조금만 더! 할 수 있어요!', '자비스가 도와줄게요!');
+const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v2 · 영화 사진 버전',
-  bgEmoji: ['🛡️', '⚡', '🔨', '💥', '⭐', '🕸️', '🏹', '🤖', '🚀'],
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v3 · 아이언맨 HUD',
+  bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
+  // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
+  fx: {
+    ink: ['#4fd8ff', '#ffd54f', '#ff6a5a', '#7bffb0', '#c9a7ff'], glow: true, hint: '#ffd54f', hintText: '#1b1b1b', guide: '#5d86be', cross: '#2d4c7c',
+    ring: '#7de3ff', rings: true, trail: true, combo: true, scan: true, spark: ['#7de3ff', '#ffd54f', '#ff6a5a', '#ffffff'],
+    sfxOk: 'zap', sfxRound: 'powerup', sfxIntro: 'scan', confetti: ['⚡', '⭐', '🛡️', '💥', '🔨', '🤖', '✨'],
+  },
+  hud: { marks: ['MARK III', 'MARK V', 'MARK VII', 'MARK XLII', 'MARK LXXXV'], goal: 3, power: '아크 리액터' },
+  roundIcons: ['⚡', '⚡', '🛡️'],
+  hi: () => `자비스: 시스템 가동! 아이언맨 슈트와 함께 글자 훈련을 시작합니다!`,
+  introExtra: () => `<div class="suitload"><span>SUIT LOADING…</span><div><i></i></div></div>`,
+  badges: [
+    { id: 'first', icon: '🚀', name: '첫 출동', test: () => doneCount() >= 1 },
+    { id: 'five', icon: '⭐', name: '5글자', test: () => doneCount() >= 5 },
+    { id: 'ten', icon: '🦸', name: '10글자', test: () => doneCount() >= 10 },
+    { id: 'twenty', icon: '🏆', name: '20글자', test: () => doneCount() >= 20 },
+    { id: 'perfect', icon: '💎', name: '완벽 5번', test: () => countPerfect() >= 5 },
+    { id: 'quiz', icon: '🎯', name: '퀴즈 만점', test: () => (save.quizPerfect || 0) >= 1 },
+    { id: 'all3', icon: '🌐', name: '3코스 도전', test: () => [save.done, save.doneEn, save.doneNum].every(o => Object.keys(o).length >= 1) },
+    { id: 'mission', icon: '🛡️', name: '미션 완수', test: () => (save.missions || 0) >= 1 },
+    { id: 'friends', icon: '🤝', name: '영웅 10명', test: () => CHAR_LIST.filter(o => charUnlocked(o.id)).length >= 10 },
+  ],
   secKo: ['🛡️ 자음 영웅들', '⚡ 모음 영웅들'],
   repsTitle: '🦸 주인공 5총사', friendsTitle: '🌟 어벤져스 영웅들', freshTitle: '✨ 새 영웅들',
   startRow: ['spidey', 'hachu', 'diana', 'aurora', 'hulk'],                       // 시작 화면: 가운데가 아이언맨
@@ -202,4 +271,17 @@ Sound.setSong('hero');
 document.addEventListener('DOMContentLoaded', () => {
   // 틀렸을 때 응원하는 영웅은 헐크
   const lev = document.querySelector('#lev img'); if (lev) lev.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(heroSvg(CHAR_BY_ID.hulk));
+  // 헬멧을 누르면 페이스 플레이트가 열려요
+  const trio = document.getElementById('startTrio');
+  if (trio) trio.addEventListener('click', e => {
+    const m = e.target.closest('.ironmask'); if (!m) return;
+    const open = m.classList.toggle('open'); Sound.play(open ? 'powerup' : 'scan');
+    if (open) Sound.speak('헬멧 오픈! 안녕하세요, 스타크 씨!', 0.8, 0.95);
+  });
+  // 자비스 부팅 화면 (처음 열 때 한 번, 누르면 건너뛰기)
+  const b = document.createElement('div'); b.id = 'boot';
+  b.innerHTML = `<div class="bootwrap"><div class="bootmask">${ironMask(2)}</div><div class="boottext">J.A.R.V.I.S.</div><div class="bootsub">시스템 부팅 중…</div><div class="bootbar"><i></i></div><small>화면을 누르면 건너뛰어요</small></div>`;
+  document.body.appendChild(b);
+  const end = () => { b.classList.add('off'); setTimeout(() => b.remove(), 600); };
+  b.addEventListener('click', end); setTimeout(end, 2300);
 });

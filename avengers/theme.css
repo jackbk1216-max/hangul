@@ -1,53 +1,127 @@
-/* ===== 어벤져스 테마: 빨강 · 금색 · 파랑 ===== */
+/* ===== 어벤져스 테마 v3: 아이언맨 자비스 HUD (어두운 하늘 + 시안 빛 + 레드·골드) ===== */
 .theme-marvel{
-  --p1:#ff9a9a; --p2:#ffd978; --p3:#8fb8ff; --ink:#7a1010; --soft:#fff8e8; --gold:#f6c343;
-  background:linear-gradient(160deg,#fff1cf 0%,#ffc7bf 48%,#bcd6ff 100%);
+  --ink:#7a1010; --cy:#4fd8ff; --gold:#ffd54f; --red:#e53935;
+  background:radial-gradient(ellipse at 50% 36%,#1c4283 0%,#112650 36%,#070d1e 100%);
+  color:#e9f4ff;
 }
-.theme-marvel #bg i{opacity:.55}
-/* 제목·버튼 */
-.theme-marvel .title .t1{color:#b3261e}
-.theme-marvel .title .t2{background:linear-gradient(90deg,#d32f2f,#f6a823,#1e4fa3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #fff)}
-.theme-marvel .bigbtn{background:linear-gradient(180deg,#ff5a4a,#c62828);box-shadow:0 8px 0 #8e1b1b,0 14px 24px #8e1b1b55;text-shadow:0 2px 0 #7a1010}
-.theme-marvel .bigbtn:active{box-shadow:0 2px 0 #8e1b1b}
-.theme-marvel .bubble,.theme-marvel .stats,.theme-marvel .ibtn,.theme-marvel .tab{box-shadow:0 4px 0 #f3c5b8}
-.theme-marvel .bubble:before{border-right-color:#fff}
-.theme-marvel .tab.on{background:linear-gradient(180deg,#ff6a5a,#c62828);box-shadow:0 4px 0 #8e1b1b}
-.theme-marvel .sec{background:linear-gradient(90deg,#d32f2f,#f6a823)}
-.theme-marvel .sec2{background:linear-gradient(90deg,#1e4fa3,#d32f2f)}
-/* 글자 동그라미 */
-.theme-marvel .node{background:radial-gradient(circle at 35% 30%,#fff,#ffe6d6 60%,#ffc9c0);box-shadow:0 6px 0 #e6a99d,0 10px 16px #c6282833;color:#7a1010}
-.theme-marvel .node.done{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe08a 60%,#ffb199)}
-.theme-marvel .node.next{outline-color:#d32f2f}
-.theme-marvel .node.lock{background:#e6e1dc;box-shadow:0 6px 0 #cdc4bb;color:#a89f96}
-.theme-marvel .letterinfo{box-shadow:0 3px 0 #f3c5b8}
+/* --- 배경 레이어: 링 · 격자 · 스캔 · 아크 리액터 빛 --- */
+.hud-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hud-bg:before{content:"";position:absolute;left:50%;top:40%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;
+  background:radial-gradient(circle,rgba(120,225,255,.42) 0%,rgba(79,216,255,.16) 38%,rgba(79,216,255,0) 70%);animation:corePulse 3.6s ease-in-out infinite}
+@keyframes corePulse{50%{transform:scale(1.14);opacity:.75}}
+.hud-bg .ring{position:absolute;left:50%;top:40%;border-radius:50%;transform:translate(-50%,-50%)}
+.hud-bg .r1{width:52vmin;height:52vmin;border:2px dashed rgba(79,216,255,.45);animation:spin 26s linear infinite}
+.hud-bg .r2{width:78vmin;height:78vmin;border:2px solid rgba(255,213,79,.22);border-top-color:rgba(255,213,79,.7);border-bottom-color:rgba(255,213,79,.7);animation:spin 40s linear infinite reverse}
+.hud-bg .r3{width:108vmin;height:108vmin;border:2px dotted rgba(79,216,255,.28);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hud-bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(79,216,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(79,216,255,.09) 1px,transparent 1px);background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 72%)}
+.hud-bg .scan{position:absolute;left:0;right:0;height:22vh;top:-22vh;background:linear-gradient(180deg,rgba(79,216,255,0),rgba(79,216,255,.1) 70%,rgba(160,240,255,.28) 100%);animation:scanDown 7s linear infinite}
+@keyframes scanDown{to{top:110vh}}
+.theme-marvel #bg i{opacity:.8;filter:drop-shadow(0 0 6px #4fd8ff)}
+/* --- 글자색 (어두운 바탕 위) --- */
+.theme-marvel .title .t1{color:#9fdcff;text-shadow:0 0 14px #4fd8ff88;letter-spacing:2px}
+.theme-marvel .title .t2{background:linear-gradient(90deg,#ffd54f,#ff6a4a 55%,#ffd54f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ff8a0099) drop-shadow(0 3px 0 #3a0a0a)}
+.theme-marvel .tip,.theme-marvel .ver{color:#9db9e0}
+.theme-marvel .say{color:#ffe08a;text-shadow:0 0 14px #ff8a0088}
+.theme-marvel .bar h2{color:#fff;text-shadow:0 0 12px #4fd8ff88}
+/* --- 버튼 · 알약 --- */
+.theme-marvel .bigbtn{background:linear-gradient(180deg,#ff5a4a,#c62828);box-shadow:0 8px 0 #7e1111,0 0 28px #ff5a4a88,0 14px 24px #00000055;text-shadow:0 2px 0 #6b0d0d;border:2px solid #ffd54f}
+.theme-marvel .bigbtn:active{box-shadow:0 2px 0 #7e1111,0 0 18px #ff5a4a88}
+.theme-marvel .bubble,.theme-marvel .stats,.theme-marvel .ibtn,.theme-marvel .tab,.theme-marvel .letterinfo{background:rgba(255,255,255,.93);color:#1d2c52;box-shadow:0 4px 0 #6f94c9,0 0 14px #4fd8ff55}
+.theme-marvel .tab{color:#1d2c52}
+.theme-marvel .tab.on{background:linear-gradient(180deg,#ff6a5a,#c62828);color:#fff;box-shadow:0 4px 0 #7e1111,0 0 18px #ff6a5aaa}
+.theme-marvel .ibtn.off{opacity:.5}
+.theme-marvel .sec{background:linear-gradient(90deg,#d32f2f,#f6a823);box-shadow:0 0 14px #ff8a0066}
+.theme-marvel .sec2{background:linear-gradient(90deg,#1e4fa3,#d32f2f);box-shadow:0 0 14px #4fd8ff44}
+/* --- 글자 동그라미 --- */
+.theme-marvel .node{background:radial-gradient(circle at 35% 30%,#fff,#e2efff 60%,#b7d3fb);box-shadow:0 6px 0 #5a7fb8,0 0 18px #4fd8ff55;color:#15305e}
+.theme-marvel .node.done{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe08a 60%,#ffb199);box-shadow:0 6px 0 #b8742a,0 0 22px #ffd54f88}
+.theme-marvel .node.next{outline:5px solid #ffd54f;box-shadow:0 6px 0 #5a7fb8,0 0 30px #ffd54f}
+.theme-marvel .node.lock{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(79,216,255,.3);color:#8fb2e0}
+.theme-marvel .node.lock .gl{opacity:.4}
 .theme-marvel #lgl{color:#c62828}
-.theme-marvel #board{box-shadow:0 10px 0 #e9b8ac,0 18px 30px #c6282844;background:rgba(255,255,255,.9)}
-.theme-marvel .say{color:#9a1c1c}
-/* 카드·팝업 */
-.theme-marvel .card{background:linear-gradient(180deg,#fff,#fff1e6);box-shadow:0 12px 0 #e9b8ac,0 24px 50px #8e1b1b55}
+/* --- 필기판: 어두운 HUD 화면 + 모서리 괄호 --- */
+.theme-marvel #board{
+  background:
+    linear-gradient(#4fd8ff,#4fd8ff) 0 0/34px 3px no-repeat, linear-gradient(#4fd8ff,#4fd8ff) 0 0/3px 34px no-repeat,
+    linear-gradient(#4fd8ff,#4fd8ff) 100% 0/34px 3px no-repeat, linear-gradient(#4fd8ff,#4fd8ff) 100% 0/3px 34px no-repeat,
+    linear-gradient(#4fd8ff,#4fd8ff) 0 100%/34px 3px no-repeat, linear-gradient(#4fd8ff,#4fd8ff) 0 100%/3px 34px no-repeat,
+    linear-gradient(#4fd8ff,#4fd8ff) 100% 100%/34px 3px no-repeat, linear-gradient(#4fd8ff,#4fd8ff) 100% 100%/3px 34px no-repeat,
+    radial-gradient(circle at 50% 50%,#12315f 0%,#0a1a38 70%,#071225 100%);
+  border-radius:22px;box-shadow:0 0 0 3px rgba(79,216,255,.25),0 0 38px rgba(79,216,255,.4),inset 0 0 40px rgba(79,216,255,.18)
+}
+/* --- 아크 리액터 게이지 · 미션 --- */
+.hudbar{display:flex;align-items:center;gap:10px;padding:0 14px 8px;flex:0 0 auto;font-size:clamp(13px,2.2vw,18px)}
+.hudbar:empty{display:none}
+.hmark{background:linear-gradient(180deg,#ffd54f,#ff9800);color:#4a1a00;border-radius:12px;padding:3px 10px;white-space:nowrap;letter-spacing:1px;box-shadow:0 0 14px #ffd54f88}
+.hpow{flex:1;min-width:90px}
+.hlabel{color:#bfeaff;margin-bottom:2px;white-space:nowrap}
+.hbar{height:11px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(79,216,255,.5)}
+.hbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4fd8ff,#bff3ff,#ffd54f);box-shadow:0 0 12px #4fd8ff;transition:width .8s}
+.hmis{background:rgba(255,255,255,.12);border:1px solid rgba(79,216,255,.5);color:#d8f3ff;border-radius:12px;padding:3px 10px;white-space:nowrap}
+.hmis.ok{background:linear-gradient(180deg,#7bffb0,#2fcf8a);color:#06361e;border-color:#fff}
+@media(max-width:560px){.hmark{font-size:11px;padding:2px 7px}.hmis{font-size:12px;padding:2px 7px}.hlabel{font-size:12px}}
+/* --- 카드·팝업 --- */
+.theme-marvel .card{background:linear-gradient(180deg,#fff,#eef5ff);color:#1d2c52;border:4px solid #ffd54f;box-shadow:0 0 40px rgba(255,213,79,.55),0 14px 0 #7e5a10,0 24px 50px #000a}
 .theme-marvel .card h1{color:#c62828}
-.theme-marvel .modal{background:#5a101055}
-.theme-marvel .dcard{box-shadow:0 5px 0 #f0c9be}
+.theme-marvel .modal{background:rgba(3,8,22,.72);backdrop-filter:blur(5px)}
+.theme-marvel .dcard{background:#fff;color:#1d2c52;box-shadow:0 5px 0 #6f94c9,0 0 12px #4fd8ff44}
 .theme-marvel .dcard.sp{background:linear-gradient(180deg,#fff,#ffeccc)}
+.theme-marvel .dcard.lock{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(79,216,255,.28);color:#9db9e0}
 .theme-marvel .dcard .lt{color:#c62828}
-.theme-marvel .pingbox.aura{filter:drop-shadow(0 0 10px #ffd54f) drop-shadow(0 0 22px #ff6a5a)}
-.theme-marvel .home{background:linear-gradient(180deg,#fff,#ffe3d6);box-shadow:0 5px 0 #e9b8ac,0 8px 16px #c6282833}
-.theme-marvel .qopt{color:#c62828;box-shadow:0 6px 0 #f0c9be}
-.theme-marvel .lev span{color:#2d7a2d;box-shadow:0 3px 0 #bfe3b8}
+.theme-marvel .qmark{background:linear-gradient(180deg,#27437a,#1a2d57);color:#9fdcff}
+.theme-marvel .home{background:linear-gradient(180deg,#fff,#dbe9ff);color:#1d2c52;box-shadow:0 5px 0 #6f94c9,0 0 16px #4fd8ff66}
+.theme-marvel .qopt{color:#c62828;box-shadow:0 6px 0 #6f94c9}
+.theme-marvel .lev span{color:#2d7a2d;background:#fff}
 .theme-marvel .levpic img{filter:none;border-color:#9be37a;box-shadow:0 6px 16px #3a8a2a66;background:#e9f7df}
 .theme-marvel .levpic:after{display:none}
 .theme-marvel .bonus{background:linear-gradient(180deg,#fff7d6,#ffe3d6)}
-.theme-marvel .cert{border-color:#f0b24a;background:#fffaf0}
-.theme-marvel .mini{opacity:.75}
-
-/* ===== v2: 영화 사진 ===== */
+.theme-marvel .cert{border-color:#f0b24a;background:#fffaf0;color:#1d2c52}
+.theme-marvel .mini{opacity:.8}
 .theme-marvel .pingimg{object-fit:cover}
-.theme-marvel .pingbox.hasimg .pingimg{border-radius:16%;box-shadow:0 3px 10px #3a0a0a44}
+.theme-marvel .pingbox.hasimg .pingimg{border-radius:16%;box-shadow:0 3px 10px #00000066}
+.theme-marvel .pingbox.aura{filter:drop-shadow(0 0 12px #ffd54f) drop-shadow(0 0 26px #ff6a5a)}
+/* --- 시작 화면: 5총사 --- */
 .theme-marvel .trio.five{width:min(96vw,860px);gap:1%}
 .theme-marvel .trio.five .side{width:21%;margin-bottom:0}
 .theme-marvel .trio.five .mid{width:34%}
 .theme-marvel .trio.five .side:first-child,.theme-marvel .trio.five .side:last-child{animation:none}
 .theme-marvel .trio.five .side:nth-child(2){animation:bob 2.6s ease-in-out infinite}
 .theme-marvel .trio.five .side:nth-child(4){animation:bob 2.9s ease-in-out infinite .4s}
-.theme-marvel .trio.five .pingbox.hasimg .pingimg{border:3px solid #fff}
-.theme-marvel .qmark{background:linear-gradient(180deg,#f3d9d2,#e7bfb4)}
+.theme-marvel .trio.five .pingbox.hasimg .pingimg{border:3px solid #4fd8ff;box-shadow:0 0 18px #4fd8ff88}
+.theme-marvel .trio.five .mid .ironmask{filter:drop-shadow(0 0 22px rgba(79,216,255,.8));cursor:pointer}
+/* --- 아이언맨 마스크 --- */
+.ironmask .eye{animation:eyeGlow 2.6s ease-in-out infinite}
+@keyframes eyeGlow{0%,100%{opacity:1}50%{opacity:.55}}
+.ironmask .fp{transition:transform .55s cubic-bezier(.3,1.5,.4,1);transform-origin:50% 10%}
+.ironmask.open .fp{transform:translateY(-34px) rotate(-8deg)}
+.ironmask .inner{opacity:0;transition:opacity .3s}
+.ironmask.open .inner{opacity:1}
+.mascot-s .ironmask{filter:drop-shadow(0 0 6px rgba(79,216,255,.8))}
+/* --- 슈트 로딩 · 알림 · 배지 --- */
+.suitload{margin:8px auto 6px;max-width:300px;color:#1e4fa3;font-size:13px;letter-spacing:3px;text-align:left}
+.suitload div{margin-top:3px;height:10px;border-radius:6px;background:#d6e5ff;overflow:hidden;box-shadow:inset 0 0 0 1px #6f94c9}
+.suitload i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd8ff,#ffd54f);animation:suitLoad 1.3s ease-out forwards;box-shadow:0 0 10px #4fd8ff}
+@keyframes suitLoad{to{width:100%}}
+.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:90;max-width:90vw;padding:10px 20px;border-radius:18px;
+  background:rgba(8,18,40,.94);border:2px solid #ffd54f;color:#ffe9a8;font-size:clamp(16px,3vw,24px);box-shadow:0 0 26px #ffd54f88;transition:transform .45s cubic-bezier(.3,1.4,.4,1);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:6px 0}
+.bd{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:14px;background:#eef2f9;color:#8a97b0}
+.bd i{font-style:normal;font-size:28px;filter:grayscale(1);opacity:.55}
+.bd small{font-size:11px;margin-top:1px}
+.bd.on{background:linear-gradient(180deg,#fff7d6,#ffe9a8);color:#6a4300;box-shadow:0 0 12px #ffd54f88}
+.bd.on i{filter:none;opacity:1}
+/* --- 자비스 부팅 화면 --- */
+#boot{position:fixed;inset:0;z-index:999;background:radial-gradient(ellipse at 50% 40%,#17356b,#04070f);display:flex;align-items:center;justify-content:center;color:#bfeaff;transition:opacity .6s}
+#boot.off{opacity:0;pointer-events:none}
+.bootwrap{text-align:center;width:min(80vw,420px)}
+.bootmask{width:min(46vw,200px);margin:0 auto 6px;animation:bob 2s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(79,216,255,.9))}
+.bootmask .ironmask{width:100%;height:auto}
+.boottext{font-size:clamp(28px,7vw,44px);letter-spacing:8px;color:#ffe08a;text-shadow:0 0 18px #ff8a0099}
+.bootsub{margin:4px 0 12px;letter-spacing:3px}
+.bootbar{height:10px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(79,216,255,.6)}
+.bootbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd8ff,#ffd54f);box-shadow:0 0 12px #4fd8ff;animation:suitLoad 2.1s ease-in-out forwards}
+#boot small{display:block;margin-top:14px;opacity:.55}
+.theme-marvel .qmark{background:linear-gradient(180deg,#27437a,#1a2d57);color:#9fdcff}
