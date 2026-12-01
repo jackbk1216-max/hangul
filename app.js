@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v14 · 시즌 친구 100명+',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v15 · 시즌 친구 100명+',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -14,6 +14,8 @@ const T = Object.assign({
   },
 }, window.TT || {});
 const KEY = T.key;
+// 화면 효과 설정 (테마가 덮어써요): 글자 색·빛, 힌트 색, 리펄서 링, 스캔 선, 콤보, 소리 이름 등
+const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' }, T.fx || {});
 
 // ---------- 저장 ----------
 let save = { done: {}, doneEn: {}, doneNum: {}, grad: false, gradEn: false, gradNum: false, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
@@ -111,11 +113,40 @@ $('#btnHome').onclick = () => {
 $('#btnStart').onclick = () => {
   Sound.unlock(); Sound.setSfx(save.sfx); Sound.st.music = save.music;
   if (!T.noVoice) Sound.loadVoices(VOICE_FILES); Sound.startMusic(); Sound.play('magic');
-  const hi = `나는 ${DIANA.name}${josa(DIANA.name, '이야', '야')}. 나랑 같이 글자를 써보자!`;
+  const hi = T.hi ? T.hi() : `나는 ${DIANA.name}${josa(DIANA.name, '이야', '야')}. 나랑 같이 글자를 써보자!`;
   if (!romiLine('hello', '안녕!', () => Sound.speak(hi, 1.3, 0.92))) Sound.speak('안녕! ' + hi, 1.3, 0.92);
   show('map');
 };
 Sound.st.sfx = save.sfx; Sound.st.music = save.music; Sound.probeFile();
+
+// ---------- 알림·HUD·미션·배지 (테마에서 켜면 보여요) ----------
+function toast(msg) {
+  let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function renderHud() {
+  const el = $('#hudbar'); if (!el || !T.hud) return;
+  const total = Object.values(TRACKS).reduce((s, t) => s + t.levels.length, 0), n = doneCount(), pct = Math.round(n / total * 100);
+  const mark = (T.hud.marks || [])[Art.tierOf(n)] || '', goal = T.hud.goal || 3, tc = todayCount();
+  el.innerHTML = `<div class="hmark">${mark}</div><div class="hpow"><div class="hlabel">⚡ ${T.hud.power || '아크 리액터'} ${pct}%</div><div class="hbar"><i style="width:${pct}%"></i></div></div><div class="hmis ${tc >= goal ? 'ok' : ''}">🎯 오늘의 미션 ${Math.min(tc, goal)}/${goal}</div>`;
+}
+function checkProgress() {
+  if (T.hud) { // 오늘의 미션: 하루에 정해진 글자 수를 쓰면 완료
+    const goal = T.hud.goal || 3, d = dayKey();
+    if (todayCount() >= goal && save.missionDay !== d) { save.missionDay = d; save.missions = (save.missions || 0) + 1; persist(); setTimeout(() => { toast(`🎯 오늘의 미션 완료! (${goal}글자)`); Sound.play('powerup'); confetti(50); }, 600); }
+  }
+  if (T.badges) { // 배지
+    save.badges = save.badges || {}; let k = 0;
+    T.badges.forEach(b => { if (!save.badges[b.id] && b.test()) { save.badges[b.id] = true; persist(); setTimeout(() => toast(`🏅 새 배지! ${b.icon} ${b.name}`), 1500 + 3300 * k++); } });
+  }
+  renderHud();
+}
+function badgesHtml() {
+  if (!T.badges) return '';
+  const got = save.badges || {}, n = T.badges.filter(b => got[b.id]).length;
+  return `<p style="margin:10px 0 2px"><b>🏅 배지 ${n}/${T.badges.length}</b></p><div class="badges">${T.badges.map(b => `<span class="bd ${got[b.id] ? 'on' : ''}"><i>${got[b.id] ? b.icon : '🔒'}</i><small>${b.name}</small></span>`).join('')}</div>`;
+}
 
 // ---------- 지도 ----------
 const REP_LINES = T.repLines;
@@ -134,7 +165,7 @@ function renderTabs() {
 }
 function renderMap() {
   const road = $('#road'); road.innerHTML = '';
-  renderTabs();
+  renderTabs(); renderHud();
   const next = LEVELS_RAW.findIndex((_, i) => !DN()[i] && isOpen(i));
   const sec = t => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = t; road.appendChild(d); };
   LEVELS_RAW.forEach((L, i) => {
@@ -185,7 +216,7 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
       <p style="margin:10px 0 2px"><b>📊 기록</b></p>
-      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/${TRACKS.en.levels.length} · 123 ${Object.keys(save.doneNum).length}/${TRACKS.num.levels.length}${EXTRA.length ? `<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명` : ''}</p>
+      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/${TRACKS.en.levels.length} · 123 ${Object.keys(save.doneNum).length}/${TRACKS.num.levels.length}${EXTRA.length ? `<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명` : ''}</p>${badgesHtml()}
       <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
@@ -323,8 +354,9 @@ function startLevel(i) {
     ${Art.html(ch, 0, 200)}
     <p style="font-size:clamp(40px,9vw,72px);margin:4px 0;color:#e0489e">${L[0]} <span style="font-size:.5em;color:var(--ink)">${L[1]}</span></p>
     ${introHtml(L)}
+    ${T.introExtra ? T.introExtra() : ''}
     <div class="row"><button class="bigbtn" id="goWrite">써볼래요! ✏️</button></div>`;
-  openModal(intro); Sound.play('pop'); Sound.play('sparkle');
+  openModal(intro); Sound.play('pop'); Sound.play(FX.sfxIntro || 'sparkle');
   const introSay = () => Sound.speak(`${ch.name}${josa(ch.name, '이야', '야')}!`, pitchOf(i), .9, () => sayLetter(i, () => Sound.speak('같이 써볼까?', pitchOf(i), .9)));
   if (ch.id === 'hachu') { if (!romiLine('hachu', '하츄!', introSay)) introSay(); } else introSay(); // 하츄핑이 나올 땐 로미가 먼저 "하츄!"
   $('#goWrite').onclick = () => { Sound.play('tap'); closeModal(); beginWriting(i); };
@@ -341,7 +373,7 @@ function beginWriting(i) {
 }
 function drawRounds() {
   const r = $('#rounds'); r.innerHTML = '';
-  ['💗', '💗', '👑'].forEach((e, i) => { const s = document.createElement('span'); s.textContent = e; if (i <= P.round) s.className = 'on'; r.appendChild(s); });
+  (T.roundIcons || ['💗', '💗', '👑']).forEach((e, i) => { const s = document.createElement('span'); s.textContent = e; if (i <= P.round) s.className = 'on'; r.appendChild(s); });
 }
 $('#btnBack').onclick = () => { Sound.play('tap'); P = null; $('#lev').classList.remove('show'); speechSynthesis && speechSynthesis.cancel(); show('map'); };
 
@@ -355,7 +387,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!P || e.pointerId !== P.pid) return; e.preventDefault();
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-  for (const ev of (evs.length ? evs : [e])) { const p = ptr(ev); const l = P.cur[P.cur.length - 1]; if (dist(p, l) > 0.8) P.cur.push(p); }
+  for (const ev of (evs.length ? evs : [e])) { const p = ptr(ev); const l = P.cur[P.cur.length - 1]; if (dist(p, l) > 0.8) { P.cur.push(p); if (FX.trail && Math.random() < .55) P.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 24, vy: (Math.random() - .5) * 24 - 6, l: .8, c: rnd(FX.spark || ['#fff']), r: .8 + Math.random() * 1.4 }); } }
 });
 function endStroke(e) {
   if (!P || e.pointerId !== P.pid) return;
@@ -368,14 +400,16 @@ function endStroke(e) {
 cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', endStroke);
 document.addEventListener('touchmove', e => { if (e.target === cv) e.preventDefault(); }, { passive: false });
 
-function sparkBurst(x, y, n = 14, cols = ['#ff7ac8', '#ffd54f', '#7de3ff', '#fff', '#b388ff']) {
+function sparkBurst(x, y, n = 14, cols = FX.spark || ['#ff7ac8', '#ffd54f', '#7de3ff', '#fff', '#b388ff']) {
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 20 + Math.random() * 40; P.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 10, l: 1, c: rnd(cols), r: 1 + Math.random() * 2 }); }
 }
 function strokeOk(U, auto) {
   const E = P.strokes[P.si];
   P.completed[P.si] = auto ? E : U; P.f = 0; P.hint = false;
   const end = E[E.length - 1]; sparkBurst(end[0], end[1], 12);
-  Sound.play('ting', P.si);
+  if (FX.rings) { (P.rings = P.rings || []).push({ x: end[0], y: end[1], r: 3, a: 1 }); P.rings.push({ x: end[0], y: end[1], r: 0, a: .7 }); }
+  if (FX.combo) { P.combo = (P.combo || 0) + 1; P.comboT = 1.6; }
+  Sound.play(FX.sfxOk || 'ting', P.si);
   P.si++;
   if (P.si >= P.strokes.length) { roundDone(); }
   else say(rnd(['좋아요!', '잘했어요!', '다음 획!', '쓱쓱~ 멋져요!']));
@@ -416,7 +450,7 @@ function showLeviers() {
   return voiced;
 }
 function strokeFail(res) {
-  P.f = (P.f || 0) + 1; P.fails++; Sound.play('soft'); const voiced = showLeviers();
+  P.f = (P.f || 0) + 1; P.fails++; P.combo = 0; Sound.play('soft'); const voiced = showLeviers();
   if (P.f >= 5) { say(`${DIANA.name}${josa(DIANA.name, '이', '가')} 도와줬어요!`, voiced ? false : `괜찮아요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 도와줄게요!`); strokeOk(null, true); return; }
   if (P.f === 3) { P.hints++; say('이렇게 쓱~ 해봐요!', voiced ? false : '이렇게 쓰는 거예요. 잘 보세요!'); startDemo(); return; }
   if (P.f === 2) { P.hint = true; }
@@ -428,7 +462,7 @@ function startDemo() {
 }
 
 function roundDone() {
-  P.lock = true; Sound.play('round'); sparkBurst(50, 50, 40);
+  P.lock = true; Sound.play(FX.sfxRound || 'round'); sparkBurst(50, 50, 40);
   const last = P.round >= 2;
   if (last) { finishLevel(); return; }
   say(praise());
@@ -445,13 +479,16 @@ function roundDone() {
 }
 
 // --- 그리기 루프 ---
-const INK = ['#ff5fb4', '#a45cff', '#35a8ff', '#ff8f3c', '#2fcf8a'];
+const INK = FX.ink || ['#ff5fb4', '#a45cff', '#35a8ff', '#ff8f3c', '#2fcf8a'];
 function pathOf(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; c.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); } c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); }
 function dotted(pts, col, w, a) { cx.save(); cx.globalAlpha = a; cx.strokeStyle = col; cx.lineWidth = w; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.setLineDash([0.1, 11]); pathOf(cx, pts); cx.stroke(); cx.restore(); }
 function ink(pts, i, w = 8.5) {
-  if (pts.length < 2) { cx.fillStyle = INK[i % 5]; cx.beginPath(); cx.arc(pts[0][0], pts[0][1], w / 2, 0, 7); cx.fill(); return; }
+  const col = INK[i % INK.length];
+  if (pts.length < 2) { cx.fillStyle = col; cx.beginPath(); cx.arc(pts[0][0], pts[0][1], w / 2, 0, 7); cx.fill(); return; }
   cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
-  cx.strokeStyle = INK[i % 5]; cx.lineWidth = w; pathOf(cx, pts); cx.stroke();
+  if (FX.glow) { cx.shadowColor = col; cx.shadowBlur = 16 * dpr; } // 리펄서 빛 번짐
+  cx.strokeStyle = col; cx.lineWidth = w; pathOf(cx, pts); cx.stroke();
+  cx.shadowBlur = 0;
   cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = w * .28; cx.translate(-1, -1); pathOf(cx, pts); cx.stroke(); cx.restore();
 }
 function arrow(p, q, col) {
@@ -470,21 +507,38 @@ function frame(ts) {
   cx.setTransform(dpr * K, 0, 0, dpr * K, 0, 0);
   cx.clearRect(0, 0, 100, 100);
   // 바탕 격자(십자 점선)
-  cx.save(); cx.strokeStyle = '#e8d8fa'; cx.lineWidth = .8; cx.setLineDash([2, 3]);
+  cx.save(); cx.strokeStyle = FX.cross; cx.lineWidth = .8; cx.setLineDash([2, 3]);
   cx.beginPath(); cx.moveTo(50, 4); cx.lineTo(50, 96); cx.moveTo(4, 50); cx.lineTo(96, 50); cx.stroke(); cx.restore();
+  if (FX.scan) { // HUD 스캔 선: 위에서 아래로 천천히 훑어요
+    const y = (P.t * 22) % 120 - 10; const g = cx.createLinearGradient(0, y - 8, 0, y + 2);
+    g.addColorStop(0, 'rgba(79,216,255,0)'); g.addColorStop(1, 'rgba(79,216,255,.28)'); cx.fillStyle = g; cx.fillRect(0, y - 8, 100, 10);
+    cx.fillStyle = 'rgba(160,240,255,.5)'; cx.fillRect(0, y + 1.6, 100, .5);
+  }
   const guide = P.round < 2, S_ = P.strokes;
   // 가이드
-  S_.forEach((s, i) => { if (P.completed[i]) return; if (guide) dotted(s, '#c9a7ff', 5.5, i === P.si ? 0 : .8); });
+  S_.forEach((s, i) => { if (P.completed[i]) return; if (guide) dotted(s, FX.guide, 5.5, i === P.si ? 0 : .8); });
   // 완료 획
   P.completed.forEach((s, i) => { if (s) ink(s, i); });
   // 현재 획 힌트
   const E = S_[P.si];
   if (E && !P.lock && (guide || P.hint)) {
-    dotted(E, '#ff5fb4', 6.5, .95);
+    dotted(E, FX.hint, 6.5, .95);
     const pulse = 1 + .25 * Math.sin(P.t * 7);
-    cx.fillStyle = '#ff5fb4'; cx.beginPath(); cx.arc(E[0][0], E[0][1], 6.2 * pulse, 0, 7); cx.fill();
-    cx.fillStyle = '#fff'; cx.font = 'bold 7px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(P.si + 1, E[0][0], E[0][1] + .5);
-    const e2 = E[Math.min(E.length - 1, 1)]; if (E.length > 1) arrow(E[0], e2, '#ff5fb4');
+    if (FX.glow) { cx.save(); cx.shadowColor = FX.hint; cx.shadowBlur = 18 * dpr; }
+    cx.fillStyle = FX.hint; cx.beginPath(); cx.arc(E[0][0], E[0][1], 6.2 * pulse, 0, 7); cx.fill();
+    if (FX.glow) cx.restore();
+    cx.fillStyle = FX.hintText || '#fff'; cx.font = 'bold 7px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(P.si + 1, E[0][0], E[0][1] + .5);
+    const e2 = E[Math.min(E.length - 1, 1)]; if (E.length > 1) arrow(E[0], e2, FX.hint);
+  }
+  // 리펄서 링 (획을 맞게 썼을 때 퍼져 나가는 빛의 고리)
+  if (P.rings) for (let i = P.rings.length - 1; i >= 0; i--) {
+    const r = P.rings[i]; r.r += dt * 60; r.a -= dt * 1.5; if (r.a <= 0) { P.rings.splice(i, 1); continue; }
+    cx.save(); cx.globalAlpha = r.a; cx.strokeStyle = FX.ring || '#7de3ff'; cx.lineWidth = 2.2; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 7); cx.stroke(); cx.restore();
+  }
+  // 콤보 표시
+  if (FX.combo && P.combo >= 2 && P.comboT > 0) {
+    P.comboT -= dt; cx.save(); cx.globalAlpha = Math.min(1, P.comboT * 2); cx.fillStyle = FX.comboColor || '#ffd54f'; cx.font = 'bold 9px sans-serif'; cx.textAlign = 'right'; cx.textBaseline = 'top';
+    cx.shadowColor = '#ff8a00'; cx.shadowBlur = 10 * dpr; cx.fillText('COMBO ×' + P.combo, 96, 5); cx.restore();
   }
   // 데모
   if (P.demo) {
@@ -509,7 +563,7 @@ const fxc = $('#fx'), fxx = fxc.getContext('2d'); let fparts = [];
 function fxResize() { const d = window.devicePixelRatio || 1; fxc.width = innerWidth * d; fxc.height = innerHeight * d; fxx.setTransform(d, 0, 0, d, 0, 0); }
 fxResize();
 function confetti(n = 70, burst = true) {
-  const em = ['💖', '⭐', '✨', '🎀', '💎', '🌸', '💜', '🎉'];
+  const em = FX.confetti || ['💖', '⭐', '✨', '🎀', '💎', '🌸', '💜', '🎉'];
   for (let i = 0; i < n; i++) {
     const fromTop = !burst;
     fparts.push({ x: fromTop ? Math.random() * innerWidth : innerWidth / 2 + (Math.random() - .5) * 200, y: fromTop ? -30 : innerHeight * .55,
@@ -535,7 +589,7 @@ function finishLevel() {
   const first = !DN()[i];
   DN()[i] = { perfect: perfect || (DN()[i] && DN()[i].perfect) || false };
   if (!save.log) save.log = {}; save.log[dayKey()] = (save.log[dayKey()] || 0) + 1; // 오늘 쓴 글자 수
-  persist();
+  persist(); checkProgress();
   const after = Art.tierOf(doneCount());
   const nextI = (() => { for (let k = i + 1; k < LEVELS_RAW.length; k++) if (isOpen(k)) return k; return -1; })();
   const bonus = awardFriend(); // 아직 못 만난 시즌 친구 한 명
@@ -636,6 +690,8 @@ function sparkleNow() { /* 퀴즈 정답 연출은 폭죽(confetti)으로 충분
 function endQuiz(Q) {
   const stars = Q.ok >= 5 ? 3 : Q.ok >= 3 ? 2 : 1;
   const qb = stars === 3 ? awardFriend() : null; // 만점이면 보너스 친구!
+  if (stars === 3) { save.quizPerfect = (save.quizPerfect || 0) + 1; persist(); }
+  checkProgress();
   Sound.play('fanfare'); confetti(80);
   openModal(`<h1>퀴즈 끝!</h1><div class="starrow">${'⭐'.repeat(stars).split('').map((s, k) => `<span style="animation-delay:${.1 + k * .25}s">${s}</span>`).join('')}</div>
     ${Art.html(rnd(REPS), 0, 150)}<p>${Q.ok} / 5 맞혔어요!<br>${stars === 3 ? '와, 하나도 안 틀렸어요! 🎉' : stars === 2 ? '잘했어요! 조금만 더! 💪' : '괜찮아요, 또 해봐요! 💖'}</p>

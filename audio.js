@@ -73,6 +73,19 @@ const Sound = (() => {
       for (let i = 0; i < 10; i++) bell(1800 + Math.random() * 2400, c + i * 0.08, 0.3, 0.08);
     },
     pop() { const t = ctx.currentTime; tone(300, t, 0.12, 'sine', 0.3, sfxG, 900); },
+    // ---- 영웅 테마 효과음 ----
+    zap(i = 0) { // 리펄서 발사: 높은 톱니파가 빠르게 내려오고 치직! 하는 잡음
+      const t = ctx.currentTime, base = 1500 + (i % 4) * 220;
+      tone(base, t, 0.2, 'sawtooth', 0.16, sfxG, 260); tone(base * 1.5, t, 0.12, 'square', 0.06, sfxG, 500);
+      noise(t, 0.1, 3200, 0.2, sfxG, 0.8); bell(nf('E6') * (1 + (i % 3) * 0.12), t + 0.07, 0.35, 0.16);
+    },
+    powerup() { // 아크 리액터 충전: 톱니파가 쭉 올라가며 반짝
+      const t = ctx.currentTime;
+      for (let i = 0; i < 9; i++) tone(220 * Math.pow(1.19, i), t + i * 0.055, 0.2, 'sawtooth', 0.1, sfxG);
+      for (let i = 0; i < 6; i++) bell(1800 + Math.random() * 2200, t + 0.45 + i * 0.05, 0.3, 0.09);
+      tone(80, t, 0.5, 'sine', 0.3, sfxG, 420);
+    },
+    scan() { const t = ctx.currentTime; tone(1300, t, 0.07, 'sine', 0.14); tone(1750, t + 0.09, 0.09, 'sine', 0.12); tone(2300, t + 0.19, 0.12, 'sine', 0.1); },
     magic() { const t = ctx.currentTime; for (let i = 0; i < 12; i++) bell(nf(PENTA[i % 8]) * (i > 7 ? 2 : 1), t + i * 0.07, 0.4, 0.18); },
   };
 

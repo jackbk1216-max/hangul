@@ -79,7 +79,7 @@ ${acc}${extra}
   // 이미지 파일이 있으면 사용, 없으면 SVG
   function html(o, tier = 0, size = 120) {
     // 시즌 친구들(이미지 전용)은 그림 파일만, 영웅 테마(o.hero)는 heroSvg 로 그려요
-    const svg = o.img ? '' : (o.hero && window.heroSvg ? window.heroSvg(o, tier) : ping(o, tier));
+    const svg = o.img ? '' : (o.maskArt && window.ironMask ? window.ironMask(tier) : (o.hero && window.heroSvg ? window.heroSvg(o, tier) : ping(o, tier)));
     const DEC = window.TT_DECOS || ['✨', '🎀', '👑', '💎', '💖'];
     // 다이아나핑: 모은 글자 수(tier)에 따라 장식이 늘어나요 (공식 그림 위에 겹쳐 그림)
     let deco = '';
