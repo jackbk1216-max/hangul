@@ -1,5 +1,5 @@
 // 오프라인에서도 열리도록 파일을 저장해 두는 서비스워커
-const V = 'tp-hangul-v5';
+const V = 'tp-hangul-v6';
 const IDS = ['diana', 'hachu', 'aurora', 'baro', 'aza', 'chacha', 'lala', 'joa', 'bangeul', 'mideo', 'kkurae', 'nana', 'soljji', 'sasha', 'posil', 'malang', 'bitna', 'chorong', 'ppanjjak', 'sapun', 'areum', 'pponi'];
 const MOVIE = ['romi', 'kite', 'belita', 'ahijo', 'sora', 'bangul', 'challang', 'leviers'];
 const CORE = ['./', 'index.html', 'style.css', 'data.js', 'audio.js', 'art.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png']

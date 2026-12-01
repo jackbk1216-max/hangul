@@ -9,7 +9,7 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catc
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 const doneCount = () => Object.keys(save.done).length;
 const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (save.done[i]) n++; return n; };
-const isOpen = i => i === 0 || (i < BASE_COUNT ? !!save.done[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!save.done[i - 1])));
+const isOpen = i => save.free || i === 0 || (i < BASE_COUNT ? !!save.done[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!save.done[i - 1])));
 const charOf = i => CHAR_BY_ID[LEVEL_CHARS[i]];
 const pitchOf = i => 0.95 + (i % 7) * 0.1;
 
@@ -52,7 +52,7 @@ function renderStart() {
 renderStart();
 // 오른쪽 아래 🔄 : 기록을 모두 지우고 처음(ㄱ)부터 — 실수 방지로 한 번 물어봐요
 function resetAll() {
-  save.done = {}; save.grad = save.bonusGrad = save.aurora = save.lev = false; persist();
+  save.done = {}; save.grad = save.bonusGrad = save.aurora = save.lev = false; persist(); // (자유 선택 설정은 그대로 둬요)
   P = null; $('#lev').classList.remove('show'); closeModal(); show('map');
 }
 $('#btnHome').onclick = () => {
@@ -109,6 +109,31 @@ function syncBtns() {
 }
 $('#btnMusic').onclick = () => { save.music = !save.music; persist(); Sound.setMusic(save.music); syncBtns(); };
 $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(save.sfx); if (save.sfx) Sound.play('tap'); syncBtns(); };
+// ⚙️ 설정 (어른용): 길게 눌러야 열려요. 자유 선택 모드 = 모든 글자를 순서와 상관없이 고를 수 있어요
+(function settings() {
+  const b = $('#btnSet'); let t = null, opened = false;
+  function openSettings() {
+    opened = true; Sound.play('pop');
+    const on = !!save.free;
+    openModal(`<h1>⚙️ 설정 (어른용)</h1>
+      <p><b>글자 고르는 방법</b></p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="bigbtn" id="setOrder" style="${on ? 'opacity:.45;animation:none' : ''}">${on ? '' : '✔ '}순서대로</button>
+        <button class="bigbtn" id="setFree" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9;${on ? '' : 'opacity:.45;animation:none'}">${on ? '✔ ' : ''}내가 고를래요</button>
+      </div>
+      <p class="mini">${on ? '지금은 모든 글자가 열려 있어서, 어느 글자부터든 시작할 수 있어요.' : '지금은 ㄱ부터 차례로 열려요. (기본)'}<br>모은 친구와 기록은 그대로 유지돼요.</p>
+      <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
+      <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
+    $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
+    $('#setFree').onclick = () => { save.free = true; persist(); Sound.play('magic'); closeModal(); renderMap(); };
+    $('#setClose').onclick = () => { Sound.play('tap'); closeModal(); };
+  }
+  const start = () => { opened = false; t = setTimeout(openSettings, 1000); };
+  const stop = () => clearTimeout(t);
+  b.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, stop));
+  b.addEventListener('click', () => { if (!opened) { $('#mapBubble').textContent = '⚙️ 어른은 길게 눌러 주세요'; Sound.play('soft'); } });
+})();
 $('#btnDex').onclick = () => { Sound.play('tap'); show('dex'); };
 $('#dexBack').onclick = () => { Sound.play('tap'); show('map'); };
 (function longPressReset() {
@@ -467,7 +492,7 @@ function chain(i, then) {
 
 // ---------- 기타 ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopMusic(); else if (save.music && cur !== 'start') Sound.startMusic(); });
-const APP_VER = 'v10 · 로미 목소리 10개';
+const APP_VER = 'v11 · 설정(자유 선택 모드)';
 $('#ver').textContent = APP_VER;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = !!navigator.serviceWorker.controller;
