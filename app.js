@@ -66,7 +66,8 @@ $('#btnHome').onclick = () => {
 };
 $('#btnStart').onclick = () => {
   Sound.unlock(); Sound.setSfx(save.sfx); Sound.st.music = save.music;
-  Sound.loadVoices(VOICE_FILES); Sound.startMusic(); Sound.play('magic'); Sound.speak('안녕! 나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92);
+  Sound.loadVoices(VOICE_FILES); Sound.startMusic(); Sound.play('magic');
+  if (!romiLine('hello', '안녕!', () => Sound.speak('나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92))) Sound.speak('안녕! 나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92);
   show('map');
 };
 Sound.st.sfx = save.sfx; Sound.st.music = save.music; Sound.probeFile();
@@ -135,7 +136,8 @@ function renderDex() {
     d.onclick = () => {
       if (!unlocked) { Sound.play('soft'); Sound.speak('아직 만나지 못한 친구예요. 글자를 써서 만나요!', 1.3, .9); return; }
       Sound.play('pop'); d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
-      if (o.id === 'romi' && Sound.playVoice('romi_' + rnd(Object.keys(ROMI)))) return; // 로미 카드는 로미 목소리로
+      if (o.id === 'romi' && Sound.playVoice('romi_' + rnd([...Object.keys(ROMI), 'hello', 'thanks']))) return; // 로미 카드는 로미 목소리로
+      if (o.id === 'hachu' && Sound.playVoice('romi_hachu')) return; // 하츄핑 카드는 로미가 "하츄!"
       Sound.speak(o.say, pitch, .9);
     };
     g.appendChild(d);
@@ -206,7 +208,8 @@ function startLevel(i) {
     <p>${L[3]} ${L[2]} 할 때 <b>${L[1]}</b>!</p>
     <div class="row"><button class="bigbtn" id="goWrite">써볼래요! ✏️</button></div>`;
   openModal(intro); Sound.play('pop'); Sound.play('sparkle');
-  Sound.speak(`${ch.name}이야! ${L[1]}! ${L[2]} 할 때 ${L[1]}. 같이 써볼까?`, pitchOf(i), .88);
+  const introSay = () => Sound.speak(`${ch.name}이야! ${L[1]}! ${L[2]} 할 때 ${L[1]}. 같이 써볼까?`, pitchOf(i), .88);
+  if (ch.id === 'hachu') { if (!romiLine('hachu', '하츄!', introSay)) introSay(); } else introSay(); // 하츄핑이 나올 땐 로미가 먼저 "하츄!"
   $('#goWrite').onclick = () => { Sound.play('tap'); closeModal(); beginWriting(i); };
 }
 
@@ -260,8 +263,16 @@ function strokeOk(U, auto) {
   else say(rnd(['좋아요!', '잘했어요!', '다음 획!', '쓱쓱~ 멋져요!']));
 }
 // 로미 목소리 (녹음 파일). 파일이 없거나 소리를 끈 경우엔 기계음 칭찬으로 대신해요.
-const ROMI = { good: '잘했어!', wow: '우와!', best: '최고야!' };
-const VOICE_FILES = { romi_good: 'assets/audio/voice/romi_good.wav', romi_wow: 'assets/audio/voice/romi_wow.wav', romi_best: 'assets/audio/voice/romi_best.wav' };
+const ROMI = { good: '잘했어!', wow: '우와!', best: '최고야!', clap: '짝짝짝!' };           // 칭찬
+const ROMI_CHEER = { cheer: '힘내!', ok: '괜찮아!', can: '할 수 있어!' };                   // 틀렸을 때 응원
+const VOICE_FILES = {};
+['good', 'wow', 'best', 'clap', 'cheer', 'ok', 'can', 'hello', 'thanks', 'hachu'].forEach(k => VOICE_FILES['romi_' + k] = `assets/audio/voice/romi_${k}.wav`);
+Sound.loadVoices(VOICE_FILES); // 미리 읽어 두기
+// 로미 목소리 + 얼굴 말풍선. 재생되면 true, 안 되면 false(호출한 쪽에서 기계음으로 대신)
+function romiLine(key, text, onend) {
+  if (!Sound.playVoice('romi_' + key, onend)) return false;
+  showRomi(text); return true;
+}
 let romiT = null;
 function showRomi(text) {
   $('#romiSay').textContent = text; const el = $('#romiTalk'); el.classList.add('show');
@@ -275,21 +286,24 @@ function praise(onend, key) {
 
 // 틀렸을 때 레비어스가 응원하러 나와요 (너무 자주 나오지 않게 8초에 한 번)
 let levAt = 0;
+// 레비어스 사진이 나오고, 응원 목소리는 로미가 해줘요. 목소리가 나갔으면 true
 function showLeviers() {
-  const now = performance.now(); if (now - levAt < 8000) return; levAt = now;
+  const now = performance.now(); if (now - levAt < 8000) return false; levAt = now;
   if (!save.lev) { save.lev = true; persist(); }
-  const t = rnd(LEV_SAY); $('#levSay').textContent = t;
-  const el = $('#lev'); el.classList.add('show'); Sound.play('pop');
-  Sound.speak(t, 1.1, 0.95);
+  const k = rnd(Object.keys(ROMI_CHEER));
+  let voiced = Sound.playVoice('romi_' + k);
+  const t = voiced ? ROMI_CHEER[k] : rnd(LEV_SAY); $('#levSay').textContent = t;
+  const el = $('#lev'); el.classList.add('show'); if (!voiced) { Sound.play('pop'); Sound.speak(t, 1.1, 0.95); }
   setTimeout(() => el.classList.remove('show'), 3200);
+  return voiced;
 }
 function strokeFail(res) {
-  P.f = (P.f || 0) + 1; P.fails++; Sound.play('soft'); showLeviers();
-  if (P.f >= 5) { say('다이아나핑이 도와줬어요!', '괜찮아요! 다이아나핑이 도와줄게요!'); strokeOk(null, true); return; }
-  if (P.f === 3) { P.hints++; say('이렇게 쓱~ 해봐요!', '이렇게 쓰는 거예요. 잘 보세요!'); startDemo(); return; }
+  P.f = (P.f || 0) + 1; P.fails++; Sound.play('soft'); const voiced = showLeviers();
+  if (P.f >= 5) { say('다이아나핑이 도와줬어요!', voiced ? false : '괜찮아요! 다이아나핑이 도와줄게요!'); strokeOk(null, true); return; }
+  if (P.f === 3) { P.hints++; say('이렇게 쓱~ 해봐요!', voiced ? false : '이렇게 쓰는 거예요. 잘 보세요!'); startDemo(); return; }
   if (P.f === 2) { P.hint = true; }
   const msg = res === 'start' ? '반짝이는 점에서 시작해요!' : res === 'end' ? '끝까지 쭉~ 써요!' : rnd(CHEER);
-  say(msg, P.f === 2 ? msg : false);
+  say(msg, (P.f === 2 && !voiced) ? msg : false);
 }
 function startDemo() {
   P.demo = { t: 0, pts: resample(P.strokes[P.si], 40) }; P.hint = true;
@@ -303,7 +317,10 @@ function roundDone() {
   setTimeout(() => {
     P.round++; P.si = 0; P.completed = []; P.f = 0; P.hint = false; P.lock = false; drawRounds();
     if (P.round === 1) say('한 번 더! 잘하고 있어요!', '한 번 더 써볼까요? 잘하고 있어요!');
-    else say('이번엔 혼자서! 점선이 없어요!', '이번엔 점선이 없어요. 혼자서 써볼까요? 할 수 있어요!');
+    else {
+      say('이번엔 혼자서! 점선이 없어요!', false);
+      if (!romiLine('can', '할 수 있어!', () => Sound.speak('이번엔 점선이 없어요. 혼자서 써볼까요?', 1.3, .9))) Sound.speak('이번엔 점선이 없어요. 혼자서 써볼까요? 할 수 있어요!', 1.3, .9);
+    }
   }, 1400);
 }
 
@@ -431,7 +448,7 @@ function chain(i, then) {
   }
   if (!save.grad && n >= BASE_COUNT) {
     save.grad = true; persist(); Sound.play('fanfare'); setTimeout(() => { Sound.play('clap', 2.5); confetti(150); }, 400); setTimeout(() => confetti(120), 1500);
-    Sound.speak('축하해요! 자음과 모음을 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', 1.3, .9);
+    Sound.speak('축하해요! 자음과 모음을 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', 1.3, .9, () => romiLine('thanks', '고마워!'));
     openModal(`<div class="cert"><h1>🎓 졸업장 🎓</h1><div style="width:190px;margin:0 auto">${Art.html(DIANA, 4, 190)}</div>
       <p>ㄱ부터 ㅣ까지<br><b>24글자를 모두 썼어요!</b><br>정말 정말 대단해요! 💖</p>
       <div class="party">${CHAR_LIST.map(o => Art.html(o, 0, 54)).join('')}</div>
@@ -441,7 +458,7 @@ function chain(i, then) {
   }
   if (!save.bonusGrad && n >= BASE_COUNT && LEVELS_RAW.slice(BASE_COUNT).every((_, k) => save.done[BASE_COUNT + k])) {
     save.bonusGrad = true; persist(); Sound.play('fanfare'); confetti(160);
-    Sound.speak('우와! 보너스 글자까지 전부 마스터! 한글 박사님이에요!', 1.3, .9);
+    Sound.speak('우와! 보너스 글자까지 전부 마스터! 한글 박사님이에요!', 1.3, .9, () => romiLine('thanks', '고마워!'));
     openModal(`<h1>👑 한글 박사 👑</h1><div style="width:200px;margin:0 auto">${Art.html(DIANA, 4, 200)}</div><p>보너스 글자까지 모두 썼어요!<br>이제 진짜 한글 박사님!</p><div class="row"><button class="bigbtn" id="bOk">야호! 🎉</button></div>`);
     $('#bOk').onclick = () => { Sound.play('tap'); closeModal(); then(); }; return;
   }
@@ -450,7 +467,7 @@ function chain(i, then) {
 
 // ---------- 기타 ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopMusic(); else if (save.music && cur !== 'start') Sound.startMusic(); });
-const APP_VER = 'v9 · 로미 목소리(잘했어/우와/최고야)';
+const APP_VER = 'v10 · 로미 목소리 10개';
 $('#ver').textContent = APP_VER;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = !!navigator.serviceWorker.controller;
