@@ -1,0 +1,14 @@
+{
+  "name": "어벤져스 글자 쓰기",
+  "short_name": "어벤져스 글자",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffc7bf",
+  "theme_color": "#c62828",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

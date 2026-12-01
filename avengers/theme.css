@@ -1,0 +1,41 @@
+/* ===== 어벤져스 테마: 빨강 · 금색 · 파랑 ===== */
+.theme-marvel{
+  --p1:#ff9a9a; --p2:#ffd978; --p3:#8fb8ff; --ink:#7a1010; --soft:#fff8e8; --gold:#f6c343;
+  background:linear-gradient(160deg,#fff1cf 0%,#ffc7bf 48%,#bcd6ff 100%);
+}
+.theme-marvel #bg i{opacity:.55}
+/* 제목·버튼 */
+.theme-marvel .title .t1{color:#b3261e}
+.theme-marvel .title .t2{background:linear-gradient(90deg,#d32f2f,#f6a823,#1e4fa3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #fff)}
+.theme-marvel .bigbtn{background:linear-gradient(180deg,#ff5a4a,#c62828);box-shadow:0 8px 0 #8e1b1b,0 14px 24px #8e1b1b55;text-shadow:0 2px 0 #7a1010}
+.theme-marvel .bigbtn:active{box-shadow:0 2px 0 #8e1b1b}
+.theme-marvel .bubble,.theme-marvel .stats,.theme-marvel .ibtn,.theme-marvel .tab{box-shadow:0 4px 0 #f3c5b8}
+.theme-marvel .bubble:before{border-right-color:#fff}
+.theme-marvel .tab.on{background:linear-gradient(180deg,#ff6a5a,#c62828);box-shadow:0 4px 0 #8e1b1b}
+.theme-marvel .sec{background:linear-gradient(90deg,#d32f2f,#f6a823)}
+.theme-marvel .sec2{background:linear-gradient(90deg,#1e4fa3,#d32f2f)}
+/* 글자 동그라미 */
+.theme-marvel .node{background:radial-gradient(circle at 35% 30%,#fff,#ffe6d6 60%,#ffc9c0);box-shadow:0 6px 0 #e6a99d,0 10px 16px #c6282833;color:#7a1010}
+.theme-marvel .node.done{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe08a 60%,#ffb199)}
+.theme-marvel .node.next{outline-color:#d32f2f}
+.theme-marvel .node.lock{background:#e6e1dc;box-shadow:0 6px 0 #cdc4bb;color:#a89f96}
+.theme-marvel .letterinfo{box-shadow:0 3px 0 #f3c5b8}
+.theme-marvel #lgl{color:#c62828}
+.theme-marvel #board{box-shadow:0 10px 0 #e9b8ac,0 18px 30px #c6282844;background:rgba(255,255,255,.9)}
+.theme-marvel .say{color:#9a1c1c}
+/* 카드·팝업 */
+.theme-marvel .card{background:linear-gradient(180deg,#fff,#fff1e6);box-shadow:0 12px 0 #e9b8ac,0 24px 50px #8e1b1b55}
+.theme-marvel .card h1{color:#c62828}
+.theme-marvel .modal{background:#5a101055}
+.theme-marvel .dcard{box-shadow:0 5px 0 #f0c9be}
+.theme-marvel .dcard.sp{background:linear-gradient(180deg,#fff,#ffeccc)}
+.theme-marvel .dcard .lt{color:#c62828}
+.theme-marvel .pingbox.aura{filter:drop-shadow(0 0 10px #ffd54f) drop-shadow(0 0 22px #ff6a5a)}
+.theme-marvel .home{background:linear-gradient(180deg,#fff,#ffe3d6);box-shadow:0 5px 0 #e9b8ac,0 8px 16px #c6282833}
+.theme-marvel .qopt{color:#c62828;box-shadow:0 6px 0 #f0c9be}
+.theme-marvel .lev span{color:#2d7a2d;box-shadow:0 3px 0 #bfe3b8}
+.theme-marvel .levpic img{filter:none;border-color:#9be37a;box-shadow:0 6px 16px #3a8a2a66;background:#e9f7df}
+.theme-marvel .levpic:after{display:none}
+.theme-marvel .bonus{background:linear-gradient(180deg,#fff7d6,#ffe3d6)}
+.theme-marvel .cert{border-color:#f0b24a;background:#fffaf0}
+.theme-marvel .mini{opacity:.75}
