@@ -18,7 +18,7 @@ const KEY = T.key;
 const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' }, T.fx || {});
 
 // ---------- 저장 ----------
-let save = { done: {}, doneEn: {}, doneNum: {}, grad: false, gradEn: false, gradNum: false, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
+let save = { done: {}, doneEn: {}, doneNum: {}, doneN100: {}, doneGugu: {}, grad: false, gradEn: false, gradNum: false, gradN100: false, gradGugu: false, gugu: { best: {}, wrong: {} }, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 
@@ -29,9 +29,9 @@ function setTrack(id) {
   save.track = TR.id; persist();
 }
 const DN = () => save[TR.doneKey];                                   // 지금 코스에서 끝낸 글자들
-const doneCount = () => Object.keys(save.done).length + Object.keys(save.doneEn).length + Object.keys(save.doneNum).length;
+const doneCount = () => Object.values(TRACKS).reduce((s, t) => s + Object.keys(save[t.doneKey] || {}).length, 0);
 const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (DN()[i]) n++; return n; };
-const isOpen = i => save.free || i === 0 || (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1])));
+const isOpen = i => save.free || i === 0 || (TR.special === 'gugu' && i === BASE_COUNT - 1 ? [0, 1, 2, 3, 4, 5, 6, 7].every(k => DN()[k]) : (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1]))));
 const charOf = i => CHAR_BY_ID[LEVEL_CHARS[i]];
 const anyGrad = () => save.grad || save.gradEn || save.gradNum;
 // 받침 있으면 을/은, 없으면 를/는
@@ -175,11 +175,16 @@ function renderMap() {
       if (i === BASE_COUNT) sec(baseDone() === BASE_COUNT ? '💎 보너스 글자' : '🔒 보너스 (24개 다 쓰면 열려요)');
     } else if (TR.id === 'en') {
       if (i === 0) sec('🔤 A ~ M'); if (i === 13) sec('🔤 N ~ Z');
+    } else if (TR.id === 'n100') {
+      if (i % 10 === 0) sec(`🔢 ${i + 1} ~ ${i + 10}`);
+    } else if (TR.id === 'gugu') {
+      if (i === 0) sec('✖️ 구구단 (2단 ~ 9단)');
+      if (i === 8) sec([0, 1, 2, 3, 4, 5, 6, 7].every(k => DN()[k]) ? '🏆 섞어서 도전!' : '🔒 2단~9단을 모두 마치면 열려요');
     } else if (i === 0) sec(T.numSec);
     const b = document.createElement('button');
     const open = isOpen(i), d = DN()[i];
-    b.className = 'node' + (d ? ' done' : '') + (!open ? ' lock' : '') + (i === next ? ' next' : '') + (d && d.perfect ? ' perfect' : '');
-    b.innerHTML = `<span class="gl">${L[0]}</span>` + (d ? `<span class="stars">⭐⭐⭐</span><span class="thumb">${Art.html(charOf(i), 0, 44)}</span>` : '');
+    b.className = 'node' + (d ? ' done' : '') + (!open ? ' lock' : '') + (i === next ? ' next' : '') + (d && d.perfect ? ' perfect' : '') + (String(L[0]).length > 1 ? ' wide' : '');
+    b.innerHTML = `<span class="gl">${TR.id === 'gugu' ? L[1] : L[0]}</span>` + (d ? `<span class="stars">⭐⭐⭐</span><span class="thumb">${Art.html(charOf(i), 0, 44)}</span>` : '');
     b.onclick = () => { if (!open) { Sound.play('soft'); Sound.speak('앞에 있는 글자부터 해볼까요?', 1.3, .9); return; } Sound.play('tap'); startLevel(i); };
     road.appendChild(b);
   });
@@ -216,7 +221,7 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
       <p style="margin:10px 0 2px"><b>📊 기록</b></p>
-      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/${TRACKS.en.levels.length} · 123 ${Object.keys(save.doneNum).length}/${TRACKS.num.levels.length}${EXTRA.length ? `<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명` : ''}</p>${badgesHtml()}
+      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>${Object.values(TRACKS).map(t => `${t.label} ${Object.keys(save[t.doneKey] || {}).length}/${t.levels.length}`).join(' · ')}${EXTRA.length ? `<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명` : ''}</p>${badgesHtml()}
       <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
@@ -340,14 +345,23 @@ function sayLetter(i, onend) {
   const L = LEVELS_RAW[i], p = pitchOf(i);
   if (TR.id === 'ko') return Sound.speak(`${L[1]}! ${L[2]} 할 때 ${L[1]}.`, p, .88, onend);
   if (TR.id === 'en') return Sound.speak(`${L[1]}!`, p, .88, () => Sound.speak(`${EN_SAY[L[0]]}. ${L[0]} for ${L[4]}.`, 1.1, .8, onend, 'en-US'));
-  return Sound.speak(`${L[0]}${josa(L[1], '은', '는')} ${L[1]}, ${NUM_KO[L[0]]}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
+  if (TR.id === 'n100') return Sound.speak(`${L[1]}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
+  return Sound.speak(`${L[0]}${josa(L[1], '은', '는')} ${L[1]}, ${numKo(L[0])}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
+}
+// 숫자 판: 10칸씩 한 줄, 숫자만큼 불이 켜져요 (10개씩 묶음 + 낱개를 눈으로 보기)
+function numViz(n) {
+  let h = '<div class="dots">';
+  for (let r = 0; r < Math.ceil(n / 10); r++) { h += '<div class="dr">'; for (let c = 0; c < 10; c++) h += `<i class="${r * 10 + c < n ? 'on' : ''}"></i>`; h += '</div>'; }
+  return h + '</div>';
 }
 function introHtml(L) {
   if (TR.id === 'ko') return `<p>${L[3]} ${L[2]} 할 때 <b>${L[1]}</b>!</p>`;
   if (TR.id === 'en') return `<p>${L[3]} <b>${L[4]}</b> 의 <b>${L[0]}</b>!</p>`;
-  return `<p>${L[3]} ${L[2]}!</p><p class="mini" style="font-size:1.1em;opacity:.8">${L[0]} = ${L[1]} · ${NUM_KO[L[0]]} · ${L[4]}</p>`;
+  if (TR.id === 'n100') { const n = +L[0], t = Math.floor(n / 10), o = n % 10; return numViz(n) + `<p class="mini" style="font-size:1.1em;opacity:.85">${L[0]} = ${L[1]} · ${L[2]} · ${L[4]}<br>${n === 100 ? '10개씩 10줄!' : (t ? `10개씩 ${t}줄 + ${o ? o + '개' : '딱 맞아요'}` : `${o}개`)}</p>`; }
+  return `<p>${L[3]} ${L[2]}!</p><p class="mini" style="font-size:1.1em;opacity:.8">${L[0]} = ${L[1]} · ${numKo(L[0])} · ${L[4]}</p>`;
 }
 function startLevel(i) {
+  if (TR.special === 'gugu') { if (window.startGugu) startGugu(i); return; }
   const L = LEVELS_RAW[i], ch = charOf(i);
   const intro = `
     <h1>${ch.name} 등장!</h1>
@@ -363,19 +377,21 @@ function startLevel(i) {
 }
 $('#btnHear').onclick = () => { if (P) { Sound.play('tap'); sayLetter(P.idx); } };
 
-function beginWriting(i) {
-  const L = LEVELS_RAW[i];
-  P = { idx: i, strokes: S[L[0]], round: 0, si: 0, fails: 0, hints: 0, completed: [], cur: null, pid: null, parts: [], demo: null, hint: false, lock: false, t: 0, flash: 0 };
-  $('#lgl').textContent = L[0]; $('#lnm').textContent = L[1]; $('#lex').textContent = L[3];
-  $('#playPing').innerHTML = Art.html(charOf(i), 0, 68);
+// opts(선택): 구구단처럼 "정해진 글자 하나만 한 번" 따라 쓸 때 — {glyph, eq, rounds, say, onDone, onBack}
+function beginWriting(i, opts) {
+  const L = LEVELS_RAW[i] || ['', '', '', ''], glyph = opts && opts.glyph ? opts.glyph : L[0];
+  P = { idx: i || 0, strokes: S[glyph], rounds: (opts && opts.rounds) || 3, custom: opts || null, round: 0, si: 0, fails: 0, hints: 0, completed: [], cur: null, pid: null, parts: [], demo: null, hint: false, lock: false, t: 0, flash: 0 };
+  $('#lgl').textContent = opts && opts.eq ? opts.eq : L[0]; $('#lnm').textContent = opts && opts.eq ? '' : L[1]; $('#lex').textContent = opts && opts.emoji ? opts.emoji : L[3];
+  $('#playPing').innerHTML = Art.html(opts ? DIANA : charOf(i), 0, 68);
   show('play'); drawRounds();
-  setTimeout(() => say('화살표를 따라 써요!', '화살표를 따라서 써볼까요? 반짝이는 점에서 시작!'), 300);
+  setTimeout(() => say((opts && opts.say) || '화살표를 따라 써요!', (opts && opts.say) || '화살표를 따라서 써볼까요? 반짝이는 점에서 시작!'), 300);
 }
 function drawRounds() {
   const r = $('#rounds'); r.innerHTML = '';
-  (T.roundIcons || ['💗', '💗', '👑']).forEach((e, i) => { const s = document.createElement('span'); s.textContent = e; if (i <= P.round) s.className = 'on'; r.appendChild(s); });
+  const ic = T.roundIcons || ['💗', '💗', '👑'], icons = (P.rounds || 3) === 1 ? [ic[2]] : ic;
+  icons.forEach((e, i) => { const s = document.createElement('span'); s.textContent = e; if (i <= P.round) s.className = 'on'; r.appendChild(s); });
 }
-$('#btnBack').onclick = () => { Sound.play('tap'); P = null; $('#lev').classList.remove('show'); speechSynthesis && speechSynthesis.cancel(); show('map'); };
+$('#btnBack').onclick = () => { Sound.play('tap'); const cb = P && P.custom && P.custom.onBack; P = null; $('#lev').classList.remove('show'); speechSynthesis && speechSynthesis.cancel(); if (cb) cb(); else show('map'); };
 
 // --- 입력 ---
 function ptr(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; }
@@ -463,8 +479,11 @@ function startDemo() {
 
 function roundDone() {
   P.lock = true; Sound.play(FX.sfxRound || 'round'); sparkBurst(50, 50, 40);
-  const last = P.round >= 2;
-  if (last) { finishLevel(); return; }
+  const last = P.round >= (P.rounds || 3) - 1;
+  if (last) {
+    if (P.custom && P.custom.onDone) { say(praise()); const cb = P.custom.onDone, mp = P; setTimeout(() => { if (P === mp) cb(); }, 1100); return; } // 구구단 등: 정해진 글자 하나 쓰고 끝
+    finishLevel(); return;
+  }
   say(praise());
   const myP = P;
   setTimeout(() => {
@@ -590,6 +609,9 @@ function finishLevel() {
   DN()[i] = { perfect: perfect || (DN()[i] && DN()[i].perfect) || false };
   if (!save.log) save.log = {}; save.log[dayKey()] = (save.log[dayKey()] || 0) + 1; // 오늘 쓴 글자 수
   persist(); checkProgress();
+  if (TR.id === 'n100' && (i + 1) % 10 === 0) { // 10개 묶음 완성 보너스
+    const wf = awardFriend(); setTimeout(() => { toast(`🎉 ${i + 1}까지 왔어요! 10개 묶음 완성${wf ? ' · 보너스 친구 ' + wf.name : ''}`); confetti(80); }, 1800);
+  }
   const after = Art.tierOf(doneCount());
   const nextI = (() => { for (let k = i + 1; k < LEVELS_RAW.length; k++) if (isOpen(k)) return k; return -1; })();
   const bonus = awardFriend(); // 아직 못 만난 시즌 친구 한 명
@@ -630,6 +652,8 @@ function chain(i, then) {
       ko: { say: `축하해요! 자음과 모음을 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 졸업장 🎓', body: 'ㄱ부터 ㅣ까지<br><b>24글자를 모두 썼어요!</b>', btn: '보너스 글자 도전! 💎' },
       en: { say: `축하해요! 에이부터 지까지 알파벳을 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 ABC 졸업장 🎓', body: 'A부터 Z까지<br><b>알파벳 26글자를 모두 썼어요!</b>', btn: '야호! 🎉' },
       num: { say: `축하해요! 숫자를 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 123 졸업장 🎓', body: T.numGrad, btn: '야호! 🎉' },
+      n100: { say: `대단해요! 숫자 백까지 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 숫자 100 졸업장 🎓', body: '1부터 100까지<br><b>숫자 100개를 모두 썼어요!</b>', btn: '야호! 🎉' },
+      gugu: { say: `축하해요! 구구단을 모두 마쳤어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 구구단 졸업장 🎓', body: '2단부터 9단까지, 그리고 도전까지!<br><b>구구단 박사가 됐어요!</b>', btn: '야호! 🎉' },
     }[TR.id];
     Sound.speak(GR.say, 1.3, .9, () => romiLine('thanks', '고마워!'));
     openModal(`<div class="cert"><h1>${GR.title}</h1><div style="width:190px;margin:0 auto">${Art.html(DIANA, 4, 190)}</div>
@@ -654,9 +678,11 @@ function quizSay(i) {
   const L = LEVELS_RAW[i], p = pitchOf(i);
   if (TR.id === 'ko') Sound.speak(`${L[1]}!`, p, .85);
   else if (TR.id === 'en') Sound.speak(EN_SAY[L[0]] + '.', 1.1, .75, null, 'en-US');
-  else Sound.speak(`${L[1]}! ${NUM_KO[L[0]]}!`, p, .85);
+  else if (TR.id === 'n100') Sound.speak(`${L[1]}! ${L[2]}!`, p, .85);
+  else Sound.speak(`${L[1]}! ${numKo(L[0])}!`, p, .85);
 }
 function startQuiz() {
+  if (TR.special === 'gugu') { if (window.startGuguFree) startGuguFree(); return; } // 구구단 코스에서는 구구단 퀴즈
   const pool = LEVELS_RAW.map((_, i) => i).filter(i => DN()[i] || save.free);
   if (pool.length < 3) {
     Sound.play('soft');

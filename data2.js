@@ -92,3 +92,31 @@ const TRACKS = {
   en: { id: 'en', label: 'ABC', levels: EN_LEVELS, chars: EN_CHARS, base: EN_LEVELS.length, lang: 'en-US', doneKey: 'doneEn', gradKey: 'gradEn' },
   num: { id: 'num', label: '123', levels: NUM_LEVELS, chars: NUM_CHARS, base: NUM_LEVELS.length, lang: 'en-US', doneKey: 'doneNum', gradKey: 'gradNum' },
 };
+
+// ===== 숫자 읽기 도우미 (1~100) : 한자어(일이삼) · 순우리말(하나둘셋) · 영어 =====
+const SINO = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+const NAT_ONES = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
+const NAT_TENS = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
+function sinoNum(n) { if (n === 100) return '백'; if (n < 10) return SINO[n]; const t = Math.floor(n / 10), o = n % 10; return (t === 1 ? '십' : SINO[t] + '십') + (o ? SINO[o] : ''); }
+function nativeNum(n) { if (n === 100) return '백'; if (n === 0) return '영'; return NAT_TENS[Math.floor(n / 10)] + NAT_ONES[n % 10]; }
+const ENG_O = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const ENG_T = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function engNum(n) { if (n === 100) return 'one hundred'; if (n < 20) return ENG_O[n]; return ENG_T[Math.floor(n / 10)] + (n % 10 ? '-' + ENG_O[n % 10] : ''); }
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+const numKo = k => (NUM_KO[k] !== undefined ? NUM_KO[k] : nativeNum(+k));   // 글자 → 순우리말 이름
+
+// 두 자리·세 자리 숫자 획순 = 한 자리 숫자를 줄여서 나란히
+for (let n = 10; n <= 99; n++) { const a = String(n)[0], b = String(n)[1]; S[String(n)] = [...tf(S[a], .46, .86, 2, 7), ...tf(S[b], .46, .86, 52, 7)]; }
+S['100'] = [...tf(S['1'], .3, .84, 0, 8), ...tf(S['0'], .3, .84, 34, 8), ...tf(S['0'], .3, .84, 68, 8)];
+
+// ===== 새 코스 1: 숫자 1~100 =====
+const EMO100 = ['🍎', '🍓', '🍪', '⭐', '🎈', '🐟', '🌈', '🐙', '🍬', '🎀'];
+const N100_LEVELS = Array.from({ length: 100 }, (_, i) => { const n = i + 1; return [String(n), sinoNum(n), nativeNum(n), EMO100[i % 10], capFirst(engNum(n))]; });
+const N100_POOL = ['hachu', 'diana', 'aurora'];
+const N100_OTHERS = CHAR_LIST.filter(o => !o.rep).map(o => o.id);
+const N100_CHARS = Array.from({ length: 100 }, (_, i) => i % 3 === 0 ? N100_POOL[(i / 3 | 0) % 3] : N100_OTHERS[(i - Math.ceil(i / 3)) % N100_OTHERS.length]);
+// ===== 새 코스 2: 구구단 (2단~9단 + 섞어서 도전) =====
+const GUGU_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), n + '단', sinoNum(n) + '단', '✖️', n + ' times table']).concat([['★', '섞어서', '도전!', '🏆', 'Challenge']]);
+const GUGU_CHARS = ['diana', 'hachu', 'aurora', 'baro', 'aza', 'chacha', 'lala', 'sasha', 'joa'];
+TRACKS.n100 = { id: 'n100', label: '100', levels: N100_LEVELS, chars: N100_CHARS, base: 100, lang: 'ko-KR', doneKey: 'doneN100', gradKey: 'gradN100' };
+TRACKS.gugu = { id: 'gugu', label: '구구단', levels: GUGU_LEVELS, chars: GUGU_CHARS, base: GUGU_LEVELS.length, lang: 'ko-KR', doneKey: 'doneGugu', gradKey: 'gradGugu', special: 'gugu' };
