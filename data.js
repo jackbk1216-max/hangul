@@ -48,7 +48,7 @@ S['ㅔ'] = [...tf(S['ㅓ'], .8, 1, 0, 0), ...tf(S['ㅣ'], .8, 1, 38, 0)];
 
 // ===== 레벨 목록 =====
 // [글자, 이름 읽기, 예시 단어, 예시 이모지]
-const LEVELS_RAW = [
+let LEVELS_RAW = [
   ['ㄱ', '기역', '고양이', '🐱'], ['ㄴ', '니은', '나비', '🦋'], ['ㄷ', '디귿', '다람쥐', '🐿️'],
   ['ㄹ', '리을', '리본', '🎀'], ['ㅁ', '미음', '모자', '🎩'], ['ㅂ', '비읍', '바나나', '🍌'],
   ['ㅅ', '시옷', '사과', '🍎'], ['ㅇ', '이응', '아이스크림', '🍦'], ['ㅈ', '지읒', '지구', '🌍'],
@@ -63,7 +63,7 @@ const LEVELS_RAW = [
   ['ㅆ', '쌍시옷', '쌀', '🍚'], ['ㅉ', '쌍지읒', '짜장면', '🍜'], ['ㅐ', '애', '애벌레', '🐛'],
   ['ㅔ', '에', '에너지', '⚡'],
 ];
-const BASE_COUNT = 24;
+let BASE_COUNT = 24;
 
 // ===== 티니핑 친구들 =====
 // 그림은 assets/img/<id>.png (PDF에서 가져온 공식 이미지). 파일이 없으면 직접 그린 그림으로 대신해요.
@@ -103,7 +103,7 @@ const DIANA = CHAR_BY_ID.diana, HACHU = CHAR_BY_ID.hachu, AURORA = CHAR_BY_ID.au
 const REPS = [DIANA, HACHU, AURORA];
 
 // 레벨(31개)마다 나오는 친구 — 대표 3인방을 자주, 나머지 친구들은 골고루
-const LEVEL_CHARS = [
+let LEVEL_CHARS = [
   'hachu', 'baro', 'aza', 'diana', 'chacha', 'lala', 'joa', 'hachu', 'bangeul', 'mideo',
   'kkurae', 'nana', 'soljji', 'diana', 'sasha', 'hachu', 'posil', 'malang', 'bitna', 'chorong',
   'aurora', 'ppanjjak', 'hachu', 'diana',

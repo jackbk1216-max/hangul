@@ -4,13 +4,28 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 const KEY = 'tp_hangul_v1';
 
 // ---------- 저장 ----------
-let save = { done: {}, grad: false, bonusGrad: false, aurora: false, music: true, sfx: true };
+let save = { done: {}, doneEn: {}, doneNum: {}, grad: false, gradEn: false, gradNum: false, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
-const doneCount = () => Object.keys(save.done).length;
-const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (save.done[i]) n++; return n; };
-const isOpen = i => save.free || i === 0 || (i < BASE_COUNT ? !!save.done[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!save.done[i - 1])));
+
+// 코스(트랙): 한글 / ABC / 123 — 기록은 코스마다 따로 저장해요
+let TR = TRACKS.ko;
+function setTrack(id) {
+  TR = TRACKS[id] || TRACKS.ko; LEVELS_RAW = TR.levels; LEVEL_CHARS = TR.chars; BASE_COUNT = TR.base;
+  save.track = TR.id; persist();
+}
+const DN = () => save[TR.doneKey];                                   // 지금 코스에서 끝낸 글자들
+const doneCount = () => Object.keys(save.done).length + Object.keys(save.doneEn).length + Object.keys(save.doneNum).length;
+const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (DN()[i]) n++; return n; };
+const isOpen = i => save.free || i === 0 || (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1])));
 const charOf = i => CHAR_BY_ID[LEVEL_CHARS[i]];
+const anyGrad = () => save.grad || save.gradEn || save.gradNum;
+// 받침 있으면 을/은, 없으면 를/는
+const josa = (w, a, b) => { const c = (w || '').trim().slice(-1).charCodeAt(0); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? a : b; };
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const todayCount = () => (save.log && save.log[dayKey()]) || 0;
+setTrack(save.track);
+Sound.setVol((save.vol && save.vol.m) ?? 1, (save.vol && save.vol.s) ?? 1);
 const pitchOf = i => 0.95 + (i % 7) * 0.1;
 
 // ---------- 화면 ----------
@@ -52,13 +67,17 @@ function renderStart() {
 renderStart();
 // 오른쪽 아래 🔄 : 기록을 모두 지우고 처음(ㄱ)부터 — 실수 방지로 한 번 물어봐요
 function resetAll() {
-  save.done = {}; save.grad = save.bonusGrad = save.aurora = save.lev = false; persist(); // (자유 선택 설정은 그대로 둬요)
+  // 지금 보고 있는 코스(한글/ABC/123)만 지워요. 다른 코스와 설정은 그대로예요.
+  save[TR.doneKey] = {}; save[TR.gradKey] = false; if (TR.id === 'ko') save.bonusGrad = false;
+  if (doneCount() < AURORA_AT) save.aurora = false;
+  if (doneCount() === 0) { save.lev = false; }
+  persist();
   P = null; $('#lev').classList.remove('show'); closeModal(); show('map');
 }
 $('#btnHome').onclick = () => {
   Sound.play('tap'); try { speechSynthesis.cancel(); } catch (e) { }
   openModal(`<h1>처음부터 다시 할까요?</h1>${Art.html(DIANA, Art.tierOf(doneCount()), 150)}
-    <p>지금까지 모은 친구와 기록이<br>모두 사라져요.</p>
+    <p>지금 하는 <b>${TR.label}</b> 기록이<br>모두 사라져요.<br><span class="mini">(다른 코스 기록은 그대로예요)</span></p>
     <div class="row"><button class="bigbtn" id="bResetYes" style="background:linear-gradient(180deg,#ff9aa8,#ff5f7a);box-shadow:0 8px 0 #c93b55">네, 처음부터!</button>
     <button class="bigbtn" id="bResetNo" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">아니요</button></div>`);
   $('#bResetNo').onclick = () => { Sound.play('tap'); closeModal(); };
@@ -67,7 +86,7 @@ $('#btnHome').onclick = () => {
 $('#btnStart').onclick = () => {
   Sound.unlock(); Sound.setSfx(save.sfx); Sound.st.music = save.music;
   Sound.loadVoices(VOICE_FILES); Sound.startMusic(); Sound.play('magic');
-  if (!romiLine('hello', '안녕!', () => Sound.speak('나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92))) Sound.speak('안녕! 나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92);
+  if (!romiLine('hello', '안녕!', () => Sound.speak('나는 다이아나핑이야. 나랑 같이 글자를 써보자!', 1.3, 0.92))) Sound.speak('안녕! 나는 다이아나핑이야. 나랑 같이 글자를 써보자!', 1.3, 0.92);
   show('map');
 };
 Sound.st.sfx = save.sfx; Sound.st.music = save.music; Sound.probeFile();
@@ -79,16 +98,33 @@ const REP_LINES = {
   aurora: ['오로라처럼 반짝! 🌈', '다음 친구가 기다려요!', '오로라핑도 함께 써요!'],
 };
 let mapRep = DIANA;
+// 코스 탭 (한글 / ABC / 123)
+function renderTabs() {
+  const t = $('#tabs'); t.innerHTML = '';
+  Object.values(TRACKS).forEach(k => {
+    const n = Object.keys(save[k.doneKey]).length;
+    const b = document.createElement('button');
+    b.className = 'tab' + (k.id === TR.id ? ' on' : '');
+    b.innerHTML = `${k.label}<small>${n}/${k.levels.length}</small>`;
+    b.onclick = () => { if (k.id === TR.id) return; Sound.play('tap'); setTrack(k.id); renderMap(); };
+    t.appendChild(b);
+  });
+}
 function renderMap() {
   const road = $('#road'); road.innerHTML = '';
-  const next = LEVELS_RAW.findIndex((_, i) => !save.done[i] && isOpen(i));
+  renderTabs();
+  const next = LEVELS_RAW.findIndex((_, i) => !DN()[i] && isOpen(i));
   const sec = t => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = t; road.appendChild(d); };
   LEVELS_RAW.forEach((L, i) => {
-    if (i === 0) sec('🌸 자음 친구들');
-    if (i === 14) sec('🌈 모음 친구들');
-    if (i === BASE_COUNT) sec(baseDone() === BASE_COUNT ? '💎 보너스 글자' : '🔒 보너스 (24개 다 쓰면 열려요)');
+    if (TR.id === 'ko') {
+      if (i === 0) sec('🌸 자음 친구들');
+      if (i === 14) sec('🌈 모음 친구들');
+      if (i === BASE_COUNT) sec(baseDone() === BASE_COUNT ? '💎 보너스 글자' : '🔒 보너스 (24개 다 쓰면 열려요)');
+    } else if (TR.id === 'en') {
+      if (i === 0) sec('🔤 A ~ M'); if (i === 13) sec('🔤 N ~ Z');
+    } else if (i === 0) sec('🔢 숫자 친구들 (1~9, 0)');
     const b = document.createElement('button');
-    const open = isOpen(i), d = save.done[i];
+    const open = isOpen(i), d = DN()[i];
     b.className = 'node' + (d ? ' done' : '') + (!open ? ' lock' : '') + (i === next ? ' next' : '') + (d && d.perfect ? ' perfect' : '');
     b.innerHTML = `<span class="gl">${L[0]}</span>` + (d ? `<span class="stars">⭐⭐⭐</span><span class="thumb">${Art.html(charOf(i), 0, 44)}</span>` : '');
     b.onclick = () => { if (!open) { Sound.play('soft'); Sound.speak('앞에 있는 글자부터 해볼까요?', 1.3, .9); return; } Sound.play('tap'); startLevel(i); };
@@ -99,7 +135,8 @@ function renderMap() {
   if (mapRep.id === 'aurora' && !save.aurora) mapRep = DIANA;
   $('#mapDiana').innerHTML = Art.html(mapRep, mapRep.id === 'diana' ? Art.tierOf(doneCount()) : 0, 68);
   $('#starCount').textContent = '⭐ ' + (doneCount() * 3);
-  $('#mapBubble').textContent = rnd(REP_LINES[mapRep.id]);
+  const tc = todayCount();
+  $('#mapBubble').textContent = tc > 0 && Math.random() < .4 ? `오늘 ${tc}글자 썼어요! 대단해요 💖` : rnd(REP_LINES[mapRep.id]);
   syncBtns();
   const n = road.querySelector('.next'); if (n) setTimeout(() => n.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
 }
@@ -121,12 +158,20 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
         <button class="bigbtn" id="setOrder" style="${on ? 'opacity:.45;animation:none' : ''}">${on ? '' : '✔ '}순서대로</button>
         <button class="bigbtn" id="setFree" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9;${on ? '' : 'opacity:.45;animation:none'}">${on ? '✔ ' : ''}내가 고를래요</button>
       </div>
-      <p class="mini">${on ? '지금은 모든 글자가 열려 있어서, 어느 글자부터든 시작할 수 있어요.' : '지금은 ㄱ부터 차례로 열려요. (기본)'}<br>모은 친구와 기록은 그대로 유지돼요.</p>
+      <p class="mini">${on ? '지금은 모든 글자가 열려 있어서, 어느 글자부터든 시작할 수 있어요.' : '지금은 처음 글자부터 차례로 열려요. (기본)'}<br>모은 친구와 기록은 그대로 유지돼요.</p>
+      <p style="margin:10px 0 2px"><b>🔊 소리 크기</b></p>
+      <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
+      <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
+      <p style="margin:10px 0 2px"><b>📊 기록</b></p>
+      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/26 · 123 ${Object.keys(save.doneNum).length}/10</p>
       <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
     $('#setFree').onclick = () => { save.free = true; persist(); Sound.play('magic'); closeModal(); renderMap(); };
     $('#setClose').onclick = () => { Sound.play('tap'); closeModal(); };
+    const applyVol = () => { save.vol = { m: $('#volM').value / 100, s: $('#volS').value / 100 }; Sound.setVol(save.vol.m, save.vol.s); persist(); };
+    $('#volM').oninput = applyVol;
+    $('#volS').oninput = applyVol; $('#volS').onchange = () => Sound.play('ting', 2);
   }
   const start = () => { opened = false; t = setTimeout(openSettings, 1000); };
   const stop = () => clearTimeout(t);
@@ -138,7 +183,7 @@ $('#btnDex').onclick = () => { Sound.play('tap'); show('dex'); };
 $('#dexBack').onclick = () => { Sound.play('tap'); show('map'); };
 (function longPressReset() {
   let t; const b = $('#btnReset');
-  const start = () => { t = setTimeout(() => { if (confirm('처음부터 다시 시작할까요? (모은 친구가 모두 사라져요)')) { save.done = {}; save.grad = save.bonusGrad = save.aurora = save.lev = false; persist(); renderMap(); } }, 1500); };
+  const start = () => { t = setTimeout(() => { if (confirm('처음부터 다시 시작할까요? (지금 코스 기록이 사라져요)')) { resetAll(); } }, 1500); };
   b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, () => clearTimeout(t)));
 })();
 
@@ -146,7 +191,7 @@ $('#dexBack').onclick = () => { Sound.play('tap'); show('map'); };
 function charUnlocked(id) {
   if (id === 'diana') return true;
   if (id === 'aurora' && save.aurora) return true;
-  return LEVEL_CHARS.some((c, i) => c === id && save.done[i]);
+  return Object.values(TRACKS).some(t => t.chars.some((c, i) => c === id && save[t.doneKey][i]));
 }
 function renderDex() {
   const g = $('#dexGrid'); g.innerHTML = '';
@@ -167,13 +212,15 @@ function renderDex() {
     };
     g.appendChild(d);
   };
-  const firstLetter = id => { const i = LEVEL_CHARS.indexOf(id); return i >= 0 ? LEVELS_RAW[i][0] : ''; };
+  const firstLetter = id => { for (const t of Object.values(TRACKS)) { const i = t.chars.indexOf(id); if (i >= 0) return t.levels[i][0]; } return ''; };
   sec('💖 대표 친구들');
   REPS.forEach((o, k) => card(o, charUnlocked(o.id), '', true, [1.35, 1.2, 1.5][k]));
   sec('🌸 티니핑 친구들');
-  CHAR_LIST.filter(o => !o.rep).forEach((o, k) => card(o, charUnlocked(o.id), firstLetter(o.id), false, 0.95 + (k % 7) * 0.1));
-  sec(save.grad ? '🎬 영화 친구들 (고래보석의 전설)' : '🔒 영화 친구들 (24글자를 다 쓰면 열려요)');
-  MOVIE.forEach((o, k) => card(o, !!save.grad, '', false, 0.9 + (k % 4) * 0.2, true));
+  CHAR_LIST.filter(o => !o.rep && !o.fresh).forEach((o, k) => card(o, charUnlocked(o.id), firstLetter(o.id), false, 0.95 + (k % 7) * 0.1));
+  sec('✨ 새 티니핑 친구들 (ABC·123에서 만나요)');
+  CHAR_LIST.filter(o => o.fresh).forEach((o, k) => card(o, charUnlocked(o.id), firstLetter(o.id), false, 0.95 + (k % 7) * 0.1));
+  sec(anyGrad() ? '🎬 영화 친구들 (고래보석의 전설)' : '🔒 영화 친구들 (한 코스를 다 끝내면 열려요)');
+  MOVIE.forEach((o, k) => card(o, anyGrad(), '', false, 0.9 + (k % 4) * 0.2, true));
   card(LEVIERS, !!save.lev, '', false, 1.1, true);
   $('#dexCount').textContent = `${have} / ${total}`;
 }
@@ -224,19 +271,32 @@ window.addEventListener('resize', () => { if (cur === 'play') resizeBoard(); fxR
 
 function say(t, speak, pitch) { $('#say').textContent = t; if (speak) Sound.speak(typeof speak === 'string' ? speak : t, pitch || (P ? pitchOf(P.idx) : 1.3), .9); }
 
+// 글자 소리: 코스에 맞게 우리말 / 영어로 읽어줘요 (영어 단어는 영어 음성)
+function sayLetter(i, onend) {
+  const L = LEVELS_RAW[i], p = pitchOf(i);
+  if (TR.id === 'ko') return Sound.speak(`${L[1]}! ${L[2]} 할 때 ${L[1]}.`, p, .88, onend);
+  if (TR.id === 'en') return Sound.speak(`${L[1]}!`, p, .88, () => Sound.speak(`${EN_SAY[L[0]]}. ${L[0]} for ${L[4]}.`, 1.1, .8, onend, 'en-US'));
+  return Sound.speak(`${L[0]}${josa(L[1], '은', '는')} ${L[1]}, ${NUM_KO[L[0]]}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
+}
+function introHtml(L) {
+  if (TR.id === 'ko') return `<p>${L[3]} ${L[2]} 할 때 <b>${L[1]}</b>!</p>`;
+  if (TR.id === 'en') return `<p>${L[3]} <b>${L[4]}</b> 의 <b>${L[0]}</b>!</p>`;
+  return `<p>${L[3]} ${L[2]}!</p><p class="mini" style="font-size:1.1em;opacity:.8">${L[0]} = ${L[1]} · ${NUM_KO[L[0]]} · ${L[4]}</p>`;
+}
 function startLevel(i) {
   const L = LEVELS_RAW[i], ch = charOf(i);
   const intro = `
     <h1>${ch.name} 등장!</h1>
     ${Art.html(ch, 0, 200)}
     <p style="font-size:clamp(40px,9vw,72px);margin:4px 0;color:#e0489e">${L[0]} <span style="font-size:.5em;color:var(--ink)">${L[1]}</span></p>
-    <p>${L[3]} ${L[2]} 할 때 <b>${L[1]}</b>!</p>
+    ${introHtml(L)}
     <div class="row"><button class="bigbtn" id="goWrite">써볼래요! ✏️</button></div>`;
   openModal(intro); Sound.play('pop'); Sound.play('sparkle');
-  const introSay = () => Sound.speak(`${ch.name}이야! ${L[1]}! ${L[2]} 할 때 ${L[1]}. 같이 써볼까?`, pitchOf(i), .88);
+  const introSay = () => Sound.speak(`${ch.name}이야!`, pitchOf(i), .9, () => sayLetter(i, () => Sound.speak('같이 써볼까?', pitchOf(i), .9)));
   if (ch.id === 'hachu') { if (!romiLine('hachu', '하츄!', introSay)) introSay(); } else introSay(); // 하츄핑이 나올 땐 로미가 먼저 "하츄!"
   $('#goWrite').onclick = () => { Sound.play('tap'); closeModal(); beginWriting(i); };
 }
+$('#btnHear').onclick = () => { if (P) { Sound.play('tap'); sayLetter(P.idx); } };
 
 function beginWriting(i) {
   const L = LEVELS_RAW[i];
@@ -339,7 +399,9 @@ function roundDone() {
   const last = P.round >= 2;
   if (last) { finishLevel(); return; }
   say(praise());
+  const myP = P;
   setTimeout(() => {
+    if (!P || P !== myP) return; // 그 사이에 뒤로 가거나 다른 글자로 바뀌었으면 하지 않아요
     P.round++; P.si = 0; P.completed = []; P.f = 0; P.hint = false; P.lock = false; drawRounds();
     if (P.round === 1) say('한 번 더! 잘하고 있어요!', '한 번 더 써볼까요? 잘하고 있어요!');
     else {
@@ -437,8 +499,9 @@ function finishLevel() {
   const i = P.idx, L = LEVELS_RAW[i], ch = charOf(i);
   const perfect = P.fails === 0 && P.hints === 0;
   const before = Art.tierOf(doneCount());
-  const first = !save.done[i];
-  save.done[i] = { perfect: perfect || (save.done[i] && save.done[i].perfect) || false };
+  const first = !DN()[i];
+  DN()[i] = { perfect: perfect || (DN()[i] && DN()[i].perfect) || false };
+  if (!save.log) save.log = {}; save.log[dayKey()] = (save.log[dayKey()] || 0) + 1; // 오늘 쓴 글자 수
   persist();
   const after = Art.tierOf(doneCount());
   const nextI = (() => { for (let k = i + 1; k < LEVELS_RAW.length; k++) if (isOpen(k)) return k; return -1; })();
@@ -446,7 +509,7 @@ function finishLevel() {
   Sound.play('fanfare'); setTimeout(() => Sound.play('clap'), 500); confetti(perfect ? 120 : 70); if (perfect) setTimeout(() => confetti(70), 600);
   const rk = rnd(Object.keys(ROMI));
   const praiseTxt = Sound.voiceDur('romi_' + rk) ? ROMI[rk] : rnd(PRAISE);
-  setTimeout(() => praise(() => Sound.speak(`${L[1]}을 다 썼어요! ${ch.name}이 도감에 들어왔어요!`, 1.3, .9), rk), 700);
+  setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}이 도감에 들어왔어요!`, 1.3, .9), rk), 700);
   const dress = after > before ? `<p style="color:#e0489e">✨ 다이아나핑이 새 옷으로 갈아입었어요! ✨</p><div style="width:130px;margin:0 auto">${Art.html(DIANA, after, 130)}</div>` : '';
   setTimeout(() => {
     openModal(`
@@ -465,23 +528,28 @@ function finishLevel() {
 // 특별 이벤트(오로라핑 / 졸업) 이어서 보여주기
 function chain(i, then) {
   const n = baseDone();
-  if (!save.aurora && n >= AURORA_AT) {
+  if (!save.aurora && doneCount() >= AURORA_AT) {
     save.aurora = true; persist(); Sound.play('magic'); confetti(60);
     Sound.speak('와! 특별 손님이야! 오로라핑이 놀러왔어요!', 1.5, .9);
     openModal(`<h1>🌈 특별 손님 등장! 🌈</h1>${Art.html(AURORA, 0, 210)}<p><b>오로라핑</b>이 놀러왔어요!<br>도감에서 만나요 📖</p><div class="row"><button class="bigbtn" id="bOk">와아! 💜</button></div>`);
     $('#bOk').onclick = () => { Sound.play('tap'); closeModal(); chain(i, then); }; return;
   }
-  if (!save.grad && n >= BASE_COUNT) {
-    save.grad = true; persist(); Sound.play('fanfare'); setTimeout(() => { Sound.play('clap', 2.5); confetti(150); }, 400); setTimeout(() => confetti(120), 1500);
-    Sound.speak('축하해요! 자음과 모음을 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', 1.3, .9, () => romiLine('thanks', '고마워!'));
-    openModal(`<div class="cert"><h1>🎓 졸업장 🎓</h1><div style="width:190px;margin:0 auto">${Art.html(DIANA, 4, 190)}</div>
-      <p>ㄱ부터 ㅣ까지<br><b>24글자를 모두 썼어요!</b><br>정말 정말 대단해요! 💖</p>
+  if (!save[TR.gradKey] && n >= BASE_COUNT) {
+    save[TR.gradKey] = true; persist(); Sound.play('fanfare'); setTimeout(() => { Sound.play('clap', 2.5); confetti(150); }, 400); setTimeout(() => confetti(120), 1500);
+    const GR = {
+      ko: { say: '축하해요! 자음과 모음을 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', title: '🎓 졸업장 🎓', body: 'ㄱ부터 ㅣ까지<br><b>24글자를 모두 썼어요!</b>', btn: '보너스 글자 도전! 💎' },
+      en: { say: '축하해요! 에이부터 지까지 알파벳을 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', title: '🎓 ABC 졸업장 🎓', body: 'A부터 Z까지<br><b>알파벳 26글자를 모두 썼어요!</b>', btn: '야호! 🎉' },
+      num: { say: '축하해요! 숫자를 모두 썼어요! 다이아나핑이 졸업장을 줄게요!', title: '🎓 123 졸업장 🎓', body: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', btn: '야호! 🎉' },
+    }[TR.id];
+    Sound.speak(GR.say, 1.3, .9, () => romiLine('thanks', '고마워!'));
+    openModal(`<div class="cert"><h1>${GR.title}</h1><div style="width:190px;margin:0 auto">${Art.html(DIANA, 4, 190)}</div>
+      <p>${GR.body}<br>정말 정말 대단해요! 💖</p>
       <div class="party">${CHAR_LIST.map(o => Art.html(o, 0, 54)).join('')}</div>
       <p class="mini">다이아나핑 · 오로라핑 · 티니핑 친구들이 박수 짝짝짝!</p></div>
-      <div class="row" style="margin-top:12px"><button class="bigbtn" id="bOk">보너스 글자 도전! 💎</button></div>`);
+      <div class="row" style="margin-top:12px"><button class="bigbtn" id="bOk">${GR.btn}</button></div>`);
     $('#bOk').onclick = () => { Sound.play('tap'); closeModal(); then(); }; return;
   }
-  if (!save.bonusGrad && n >= BASE_COUNT && LEVELS_RAW.slice(BASE_COUNT).every((_, k) => save.done[BASE_COUNT + k])) {
+  if (TR.id === 'ko' && !save.bonusGrad && n >= BASE_COUNT && LEVELS_RAW.slice(BASE_COUNT).every((_, k) => DN()[BASE_COUNT + k])) {
     save.bonusGrad = true; persist(); Sound.play('fanfare'); confetti(160);
     Sound.speak('우와! 보너스 글자까지 전부 마스터! 한글 박사님이에요!', 1.3, .9, () => romiLine('thanks', '고마워!'));
     openModal(`<h1>👑 한글 박사 👑</h1><div style="width:200px;margin:0 auto">${Art.html(DIANA, 4, 200)}</div><p>보너스 글자까지 모두 썼어요!<br>이제 진짜 한글 박사님!</p><div class="row"><button class="bigbtn" id="bOk">야호! 🎉</button></div>`);
@@ -490,9 +558,60 @@ function chain(i, then) {
   then();
 }
 
+// ---------- 🎯 퀴즈: 소리를 듣고 맞는 글자 고르기 (5문제) ----------
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function quizSay(i) {
+  const L = LEVELS_RAW[i], p = pitchOf(i);
+  if (TR.id === 'ko') Sound.speak(`${L[1]}!`, p, .85);
+  else if (TR.id === 'en') Sound.speak(EN_SAY[L[0]] + '.', 1.1, .75, null, 'en-US');
+  else Sound.speak(`${L[1]}! ${NUM_KO[L[0]]}!`, p, .85);
+}
+function startQuiz() {
+  const pool = LEVELS_RAW.map((_, i) => i).filter(i => DN()[i] || save.free);
+  if (pool.length < 3) {
+    Sound.play('soft');
+    openModal(`<h1>🎯 퀴즈</h1>${Art.html(DIANA, Art.tierOf(doneCount()), 140)}<p>${TR.label} 글자를 <b>3개 이상</b> 쓰면<br>퀴즈를 할 수 있어요!</p><div class="row"><button class="bigbtn" id="qOk">알겠어요</button></div>`);
+    $('#qOk').onclick = () => { Sound.play('tap'); closeModal(); }; return;
+  }
+  nextQ({ n: 0, ok: 0, pool });
+}
+function nextQ(Q) {
+  if (Q.n >= 5) return endQuiz(Q);
+  const ans = rnd(Q.pool);
+  const wrong = shuffle(LEVELS_RAW.map((_, i) => i).filter(i => i !== ans)).sort((a, b) => (Q.pool.includes(b) ? 1 : 0) - (Q.pool.includes(a) ? 1 : 0)).slice(0, 3);
+  const opts = shuffle([ans, ...wrong]); let missed = false;
+  openModal(`<h1>🎯 퀴즈 ${Q.n + 1} / 5</h1><p>소리를 듣고 맞는 글자를 찾아요!</p>
+    <div class="row" style="margin-bottom:10px"><button class="bigbtn" id="qHear" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">🔊 다시 듣기</button></div>
+    <div class="qopts">${opts.map(i => `<button class="qopt" data-i="${i}">${LEVELS_RAW[i][0]}</button>`).join('')}</div>
+    <p class="mini"><button id="qStop" style="border:0;background:none;font:inherit;color:inherit;opacity:.6;text-decoration:underline">그만하기</button></p>`);
+  setTimeout(() => quizSay(ans), 350);
+  $('#qHear').onclick = () => { Sound.play('tap'); quizSay(ans); };
+  $('#qStop').onclick = () => { Sound.play('tap'); closeModal(); };
+  document.querySelectorAll('.qopt').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (i === ans) {
+      if (!missed) Q.ok++;
+      b.classList.add('right'); document.querySelectorAll('.qopt').forEach(x => x.disabled = true);
+      Sound.play('ting', 3); confetti(25); sparkleNow(); praise(); setTimeout(() => { Q.n++; nextQ(Q); }, 1500);
+    } else { missed = true; b.classList.add('wrong'); b.disabled = true; Sound.play('soft'); romiLine('ok', '괜찮아!'); }
+  });
+}
+function sparkleNow() { /* 퀴즈 정답 연출은 폭죽(confetti)으로 충분해요 */ }
+function endQuiz(Q) {
+  const stars = Q.ok >= 5 ? 3 : Q.ok >= 3 ? 2 : 1;
+  Sound.play('fanfare'); confetti(80);
+  openModal(`<h1>퀴즈 끝!</h1><div class="starrow">${'⭐'.repeat(stars).split('').map((s, k) => `<span style="animation-delay:${.1 + k * .25}s">${s}</span>`).join('')}</div>
+    ${Art.html(rnd(REPS), 0, 150)}<p>${Q.ok} / 5 맞혔어요!<br>${stars === 3 ? '와, 하나도 안 틀렸어요! 🎉' : stars === 2 ? '잘했어요! 조금만 더! 💪' : '괜찮아요, 또 해봐요! 💖'}</p>
+    <div class="row"><button class="bigbtn" id="qAgain">한 번 더 🎯</button><button class="bigbtn" id="qEnd" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">지도 🗺️</button></div>`);
+  setTimeout(() => praise(null, stars === 3 ? 'best' : stars === 2 ? 'good' : 'wow'), 500);
+  $('#qAgain').onclick = () => { Sound.play('tap'); startQuiz(); };
+  $('#qEnd').onclick = () => { Sound.play('tap'); closeModal(); };
+}
+$('#btnQuiz').onclick = () => { Sound.play('tap'); startQuiz(); };
+
 // ---------- 기타 ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopMusic(); else if (save.music && cur !== 'start') Sound.startMusic(); });
-const APP_VER = 'v11 · 설정(자유 선택 모드)';
+const APP_VER = 'v12 · ABC·123·새 친구·퀴즈';
 $('#ver').textContent = APP_VER;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = !!navigator.serviceWorker.controller;

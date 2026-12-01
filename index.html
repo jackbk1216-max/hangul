@@ -39,12 +39,14 @@
     <div class="bubble" id="mapBubble">반짝반짝! 같이 써볼까요?</div>
     <div class="stats"><span id="starCount">⭐ 0</span></div>
     <div class="btns">
+      <button class="ibtn" id="btnQuiz" aria-label="퀴즈">🎯</button>
       <button class="ibtn" id="btnSet" aria-label="설정(길게 누르기)">⚙️</button>
       <button class="ibtn" id="btnDex" aria-label="도감">📖</button>
       <button class="ibtn" id="btnMusic" aria-label="음악">🎵</button>
       <button class="ibtn" id="btnSfx" aria-label="소리">🔊</button>
     </div>
   </header>
+  <div class="tabs" id="tabs"></div>
   <div id="road" class="road"></div>
   <button class="reset" id="btnReset" aria-label="처음부터(길게 누르기)">⟲</button>
 </section>
@@ -54,6 +56,7 @@
   <header class="bar">
     <button class="ibtn" id="btnBack" aria-label="뒤로">⬅️</button>
     <div class="letterinfo"><span id="lgl">ㄱ</span><span id="lnm">기역</span><span id="lex">🐱</span></div>
+    <button class="ibtn" id="btnHear" aria-label="소리 다시 듣기">🔊</button>
     <div class="rounds" id="rounds"></div>
     <div id="playPing" class="mascot-s"></div>
   </header>
@@ -82,6 +85,7 @@
 <div id="modal" class="modal"><div class="card" id="modalCard"></div></div>
 
 <script src="data.js"></script>
+<script src="data2.js"></script>
 <script src="audio.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>

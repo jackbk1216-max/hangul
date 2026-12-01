@@ -1,6 +1,7 @@
 // ===== 소리: 효과음(합성) / 배경음악(합성 또는 파일) / 음성(TTS) =====
 const Sound = (() => {
-  let ctx = null, master, sfxG, bgmG, noiseBuf;
+  let ctx = null, master, sfxG, bgmG, voiceG, noiseBuf;
+  let musVol = 1, sfxVol = 1; // 어른용 설정의 음량 (0~1)
   const st = { music: true, sfx: true };
   let bgmTimer = null, step = 0, nextTime = 0, bgmPlaying = false;
   let fileAudio = null, fileOk = false;
@@ -11,8 +12,9 @@ const Sound = (() => {
       if (!AC) return false;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-      sfxG = ctx.createGain(); sfxG.gain.value = 0.7; sfxG.connect(master);
-      bgmG = ctx.createGain(); bgmG.gain.value = 0.22; bgmG.connect(master);
+      sfxG = ctx.createGain(); sfxG.gain.value = 0.7 * sfxVol; sfxG.connect(master);
+      voiceG = ctx.createGain(); voiceG.gain.value = sfxVol; voiceG.connect(master);
+      bgmG = ctx.createGain(); bgmG.gain.value = 0.22 * musVol; bgmG.connect(master);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -125,25 +127,34 @@ const Sound = (() => {
   function setMusic(on) { st.music = on; if (on) startMusic(); else stopMusic(); }
 
   // ---- 음성 (TTS) ----
-  let koVoice = null;
+  let koVoice = null, enVoice = null;
   function pickVoice() {
     if (!('speechSynthesis' in window)) return;
     const vs = speechSynthesis.getVoices();
     koVoice = vs.find(v => /ko[-_]KR/i.test(v.lang) && /(yuna|sunhi|heami|seoyeon|google)/i.test(v.name)) || vs.find(v => /^ko/i.test(v.lang)) || null;
+    enVoice = vs.find(v => /en[-_]US/i.test(v.lang) && /(samantha|ava|allison|zira|aria|jenny|google)/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
   }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   let duckT = null;
-  function speak(text, pitch = 1.25, rate = 0.9, onend) {
+  const duckTo = (hi, t = 0.1) => { if (bgmG) bgmG.gain.setTargetAtTime((hi ? 0.22 : 0.07) * musVol, ctx.currentTime, t); if (fileAudio) fileAudio.volume = (hi ? 0.5 : 0.15) * musVol; };
+  // lang: 'ko-KR' | 'en-US'
+  function speak(text, pitch = 1.25, rate = 0.9, onend, lang = 'ko-KR') {
     if (!st.sfx || !('speechSynthesis' in window)) { onend && setTimeout(onend, 800); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice; u.pitch = pitch; u.rate = rate; u.volume = 1;
-      const duck = (v) => { if (bgmG) bgmG.gain.setTargetAtTime(v, ctx.currentTime, 0.1); if (fileAudio) fileAudio.volume = v > 0.1 ? 0.5 : 0.15; };
-      u.onstart = () => { duck(0.07); clearTimeout(duckT); duckT = setTimeout(() => duck(0.22), 8000); };
-      u.onend = u.onerror = () => { clearTimeout(duckT); duck(0.22); onend && onend(); };
+      const v = lang === 'en-US' ? enVoice : koVoice;
+      u.lang = lang; if (v) u.voice = v; u.pitch = pitch; u.rate = rate; u.volume = sfxVol;
+      u.onstart = () => { duckTo(false); clearTimeout(duckT); duckT = setTimeout(() => duckTo(true), 8000); };
+      u.onend = u.onerror = () => { clearTimeout(duckT); duckTo(true); onend && onend(); };
       speechSynthesis.speak(u);
     } catch (e) { onend && setTimeout(onend, 500); }
+  }
+  // 어른용 설정: 음악 음량 m, 효과음·목소리 음량 s (0~1)
+  function setVol(m, s) {
+    musVol = Math.max(0, Math.min(1, m)); sfxVol = Math.max(0, Math.min(1, s));
+    if (ctx) { bgmG.gain.setTargetAtTime(0.22 * musVol, ctx.currentTime, 0.05); sfxG.gain.setTargetAtTime(0.7 * sfxVol, ctx.currentTime, 0.05); voiceG.gain.setTargetAtTime(sfxVol, ctx.currentTime, 0.05); }
+    if (fileAudio) fileAudio.volume = 0.5 * musVol;
   }
 
   // ---- 녹음된 목소리 (로미 대사 등): 미리 읽어 두었다가 바로 재생 ----
@@ -159,9 +170,9 @@ const Sound = (() => {
   function playVoice(key, onend) {
     if (!st.sfx || !voiceBuf[key] || !ensure()) return false;
     try {
-      const s = ctx.createBufferSource(); s.buffer = voiceBuf[key]; s.connect(master);
-      bgmG.gain.setTargetAtTime(0.07, ctx.currentTime, 0.05);
-      s.onended = () => { bgmG.gain.setTargetAtTime(0.22, ctx.currentTime, 0.15); onend && onend(); };
+      const s = ctx.createBufferSource(); s.buffer = voiceBuf[key]; s.connect(voiceG);
+      duckTo(false, 0.05);
+      s.onended = () => { duckTo(true, 0.15); onend && onend(); };
       try { speechSynthesis.cancel(); } catch (e) { }
       s.start(); return true;
     } catch (e) { return false; }
@@ -171,5 +182,5 @@ const Sound = (() => {
   function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
   function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 
-  return { st, play, speak, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  return { st, play, speak, setVol, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();
