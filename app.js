@@ -432,6 +432,12 @@ function chain(i, then) {
 
 // ---------- 기타 ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopMusic(); else if (save.music && cur !== 'start') Sound.startMusic(); });
+const APP_VER = 'v8 · 초기화 버튼(🔄 확인창)';
+$('#ver').textContent = APP_VER;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('sw.js').catch(() => { });
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => r.update && r.update()).catch(() => { });
+  // 새 버전이 받아지면 저절로 다시 불러와요 (처음 설치할 때는 제외)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded && !P) { reloaded = true; location.reload(); } });
 }

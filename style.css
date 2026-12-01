@@ -25,6 +25,7 @@ body{background:linear-gradient(160deg,#e9d5ff 0%,#ffd6f1 45%,#c9ecff 100%);heig
   background:linear-gradient(180deg,#ff8fd0,#c06bff);box-shadow:0 8px 0 #9a4bd6,0 14px 24px #9a4bd655;animation:pulse 1.6s infinite}
 .bigbtn:active{transform:translateY(6px);box-shadow:0 2px 0 #9a4bd6}
 @keyframes pulse{50%{transform:scale(1.05)}}
+.ver{font-size:12px;opacity:.45;margin-top:-4px}
 .tip{font-size:clamp(14px,2.4vw,20px);opacity:.75}
 
 /* 상단 바 */
