@@ -125,6 +125,11 @@ const HERO_DEFS = (() => { const R = '#c62828', B = '#1e4fa3', G = '#f6c343'; re
   { id: 'rocket', name: '로켓', say: '로켓이야! 폭탄 말고 연필로 쓸게!', d: { kind: 'face', suit: '#e0773a', suit2: '#7a4a2a', trim: '#cfd3d8', skin: '#8d6e63', hairStyle: 'none', ears2: true, fur: '#8d6e63', eyemask: true, glove: '#8d6e63', eyeC: '#2a1a0a' } },
   { id: 'gamora', name: '가모라', say: '가모라야! 칼처럼 날쌔게 써보자!', d: { kind: 'face', suit: '#2b2b33', suit2: '#7a1f2a', trim: '#c62828', skin: '#6dbf7a', hair: '#3a1f2e', hairStyle: 'long', glove: '#2b2b33' } },
   { id: 'drax', name: '드랙스', say: '드랙스다! 글씨도 힘으로 쓴다!', d: { kind: 'face', suit: '#8a9bb0', suit2: '#5b4a3a', trim: '#c62828', skin: '#8a9bb0', bare: true, hairStyle: 'none', marks: '#c62828', glove: '#8a9bb0', grumpy: true } },
+  // 사진(화보집)에만 있는 친구들
+  { id: 'tony', name: '토니 스타크', say: '나는 토니 스타크! 천재 발명가이자 아이언맨이야!', d: {} },
+  { id: 'helmet', name: '아이언맨 헬멧', say: '아이언맨 헬멧이야! 쓰면 힘이 솟아!', d: {} },
+  { id: 'shuri', name: '슈리', say: '슈리야! 멋진 기술을 만드는 과학자야!', d: {} },
+  { id: 'okoye', name: '오코예', say: '오코예야! 와칸다를 지키는 용맹한 전사!', d: {} },
 ]; })();
 CHAR_LIST.length = 0;
 Object.keys(CHAR_BY_ID).forEach(k => delete CHAR_BY_ID[k]);
@@ -134,6 +139,11 @@ HERO_DEFS.forEach(h => {
   delete o.aurora; if (h.id === 'aurora') o.aurora = true;
   CHAR_LIST.push(o); CHAR_BY_ID[o.id] = o;
 });
+// 화보집 사진이 있는 친구는 사진을 써요 (없는 친구는 직접 그린 그림)
+['diana', 'tony', 'helmet', 'hachu', 'aurora', 'hulk', 'widow', 'hawk', 'spidey', 'rhodey', 'falcon', 'ant', 'wasp', 'strange', 'marvel', 'panther', 'shuri', 'okoye', 'starlord', 'rocket', 'groot', 'drax']
+  .forEach(id => { CHAR_BY_ID[id].img = 'assets/hero/' + id + '.jpg'; });
+// 주인공 5총사: 아이언맨(안내자) · 스파이더맨 · 토르 · 캡틴 아메리카 · 헐크
+['spidey', 'hulk'].forEach(id => { CHAR_BY_ID[id].rep = true; REPS.push(CHAR_BY_ID[id]); });
 
 // ===== 코스 구성 =====
 // 한글(31) / 영어(26) / 숫자 1~20
@@ -159,6 +169,12 @@ Object.assign(NUM_KO, { '10': '열', '11': '열하나', '12': '열둘', '13': '�
 for (let n = 10; n <= 20; n++) { const a = String(n)[0], b = String(n)[1]; S[String(n)] = [...tf(S[a], .46, .86, 2, 7), ...tf(S[b], .46, .86, 52, 7)]; }
 TRACKS.num = Object.assign({}, TRACKS.num, { levels: NUM20, base: NUM20.length, chars: ['diana', 'hachu', 'aurora', 'hulk', 'starlord', 'diana', 'groot', 'rocket', 'hachu', 'aurora', 'widow', 'hawk', 'diana', 'spidey', 'panther', 'hachu', 'strange', 'aurora', 'marvel', 'diana'] });
 
+// 레벨 친구 배치: 5총사(아이언맨이 제일 많이)가 2/3, 나머지 영웅은 세 코스에 걸쳐 빠짐없이 나와요
+const HEAVY = ['diana', 'spidey', 'diana', 'hachu', 'aurora', 'hulk', 'diana'];
+const OTHERS = ['tony', 'widow', 'hawk', 'helmet', 'strange', 'marvel', 'ant', 'rhodey', 'panther', 'wasp', 'falcon', 'shuri', 'okoye', 'starlord', 'groot', 'rocket', 'vision', 'wanda', 'bucky', 'fury', 'gamora', 'drax'];
+const mixChars = (n, off) => { const out = []; let h = 0, o = off; for (let i = 0; i < n; i++) out.push(i % 3 === 2 ? OTHERS[o++ % OTHERS.length] : HEAVY[h++ % HEAVY.length]); return out; };
+TRACKS.ko.chars = mixChars(31, 0); TRACKS.en.chars = mixChars(26, 10); TRACKS.num.chars = mixChars(20, 18);
+
 // 시즌 친구 / 영화 친구는 없어요
 const EXTRA = [], EXTRA_SEASONS = [];
 
@@ -166,16 +182,20 @@ const EXTRA = [], EXTRA_SEASONS = [];
 LEV_SAY.length = 0; LEV_SAY.push('헐크가 힘내래요! 💪', '헐크도 응원해요!', '다시 해보자! 우리 같이!');
 window.TT_DECOS = ['⚡', '🔧', '🛡️', '💥', '⭐'];   // 아이언맨이 글자를 모을수록 슈트가 업그레이드돼요
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v1 · 어벤져스 버전',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v2 · 영화 사진 버전',
   bgEmoji: ['🛡️', '⚡', '🔨', '💥', '⭐', '🕸️', '🏹', '🤖', '🚀'],
   secKo: ['🛡️ 자음 영웅들', '⚡ 모음 영웅들'],
-  repsTitle: '🦸 주인공 3총사', friendsTitle: '🌟 어벤져스 영웅들', freshTitle: '✨ 새 영웅들',
+  repsTitle: '🦸 주인공 5총사', friendsTitle: '🌟 어벤져스 영웅들', freshTitle: '✨ 새 영웅들',
+  startRow: ['spidey', 'hachu', 'diana', 'aurora', 'hulk'],                       // 시작 화면: 가운데가 아이언맨
+  mapReps: ['diana', 'diana', 'diana', 'spidey', 'hachu', 'aurora', 'hulk'],      // 지도 위 안내자(아이언맨이 제일 자주)
   crowd: '어벤져스', dressWhat: '슈트를 업그레이드했어요!', numSec: '🔢 숫자 1 ~ 20',
   numGrad: '1부터 20까지<br><b>숫자 20개를 모두 썼어요!</b>',
   repLines: {
     diana: ['슈트 점검 완료! 같이 써볼까요?', '내 슈트가 점점 멋져져요 ⚡', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['방패를 들고 응원할게요! 🛡️', '캡틴 아메리카가 응원해요!', '오늘도 한 글자 도전!'],
     aurora: ['번개처럼 빠르게! ⚡', '다음 영웅이 기다려요!', '토르도 함께 써요!'],
+    spidey: ['거미줄처럼 쭉쭉 써봐요! 🕸️', '스파이더맨이 응원해요!', '친절한 이웃 영웅과 함께!'],
+    hulk: ['헐크 힘으로 도전! 💚', '헐크가 응원해요!', '살살 천천히, 힘내요!'],
   },
 };
 Sound.setSong('hero');

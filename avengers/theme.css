@@ -39,3 +39,15 @@
 .theme-marvel .bonus{background:linear-gradient(180deg,#fff7d6,#ffe3d6)}
 .theme-marvel .cert{border-color:#f0b24a;background:#fffaf0}
 .theme-marvel .mini{opacity:.75}
+
+/* ===== v2: 영화 사진 ===== */
+.theme-marvel .pingimg{object-fit:cover}
+.theme-marvel .pingbox.hasimg .pingimg{border-radius:16%;box-shadow:0 3px 10px #3a0a0a44}
+.theme-marvel .trio.five{width:min(96vw,860px);gap:1%}
+.theme-marvel .trio.five .side{width:21%;margin-bottom:0}
+.theme-marvel .trio.five .mid{width:34%}
+.theme-marvel .trio.five .side:first-child,.theme-marvel .trio.five .side:last-child{animation:none}
+.theme-marvel .trio.five .side:nth-child(2){animation:bob 2.6s ease-in-out infinite}
+.theme-marvel .trio.five .side:nth-child(4){animation:bob 2.9s ease-in-out infinite .4s}
+.theme-marvel .trio.five .pingbox.hasimg .pingimg{border:3px solid #fff}
+.theme-marvel .qmark{background:linear-gradient(180deg,#f3d9d2,#e7bfb4)}
