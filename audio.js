@@ -146,8 +146,30 @@ const Sound = (() => {
     } catch (e) { onend && setTimeout(onend, 500); }
   }
 
+  // ---- 녹음된 목소리 (로미 대사 등): 미리 읽어 두었다가 바로 재생 ----
+  const voiceBuf = {}; let voiceLoading = false;
+  function loadVoices(list) { // list: {key: url}
+    if (voiceLoading || !ensure()) return; voiceLoading = true;
+    Object.entries(list).forEach(([k, url]) => {
+      fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
+        .then(buf => { voiceBuf[k] = buf; }).catch(() => { });
+    });
+  }
+  // 재생에 성공하면 true (파일이 없으면 false → 호출한 쪽에서 기계음으로 대신해요)
+  function playVoice(key, onend) {
+    if (!st.sfx || !voiceBuf[key] || !ensure()) return false;
+    try {
+      const s = ctx.createBufferSource(); s.buffer = voiceBuf[key]; s.connect(master);
+      bgmG.gain.setTargetAtTime(0.07, ctx.currentTime, 0.05);
+      s.onended = () => { bgmG.gain.setTargetAtTime(0.22, ctx.currentTime, 0.15); onend && onend(); };
+      try { speechSynthesis.cancel(); } catch (e) { }
+      s.start(); return true;
+    } catch (e) { return false; }
+  }
+  const voiceDur = k => voiceBuf[k] ? voiceBuf[k].duration : 0;
+
   function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
   function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 
-  return { st, play, speak, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  return { st, play, speak, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();
