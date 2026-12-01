@@ -87,7 +87,7 @@ ${acc}${extra}
       deco = `<span class="deco d1">${DEC[0]}</span>` + (tier >= 2 ? `<span class="deco d2">${DEC[1]}</span>` : '') + (tier >= 3 ? `<span class="deco d3">${DEC[2]}</span>` : '') + (tier >= 4 ? `<span class="deco d4">${DEC[3]}</span><span class="deco d5">${DEC[4]}</span>` : '');
     }
     const aura = (o.id === 'diana' && tier >= 4) ? ' aura' : '';
-    return `<div class="pingbox${aura}" style="width:${size}px;height:${size}px" data-pid="${o.id}">${svg}${o.hero ? '' : `<img class="pingimg" alt="${o.name}" loading="lazy" decoding="async" src="${o.img || 'assets/img/' + o.id + '.png'}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`}${deco}</div>`;
+    return `<div class="pingbox${aura}" style="width:${size}px;height:${size}px" data-pid="${o.id}">${svg}${(o.hero && !o.img) ? '' : `<img class="pingimg" alt="${o.name}" loading="lazy" decoding="async" src="${o.img || 'assets/img/' + o.id + '.png'}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`}${deco}</div>`;
   }
   // 사진(영화 장면 등) 카드
   function photo(o, size = 96) {

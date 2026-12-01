@@ -81,7 +81,13 @@ function closeModal() { $('#modal').classList.remove('show'); }
 // ---------- 시작 ----------
 // 대표 3인방: 가운데 다이아나핑, 양옆 하츄핑·오로라핑
 function renderStart() {
-  $('#startTrio').innerHTML = `<div class="side">${Art.html(HACHU, 0, 240)}</div><div class="mid">${Art.html(DIANA, Art.tierOf(doneCount()), 360)}</div><div class="side">${Art.html(AURORA, 0, 240)}</div>`;
+  if (T.startRow) { // 5명 이상 줄 세우기 (가운데가 크게)
+    const mid = Math.floor(T.startRow.length / 2);
+    $('#startTrio').className = 'trio five';
+    $('#startTrio').innerHTML = T.startRow.map((id, k) => `<div class="${k === mid ? 'mid' : 'side'}">${Art.html(CHAR_BY_ID[id], k === mid ? Art.tierOf(doneCount()) : 0, k === mid ? 360 : 240)}</div>`).join('');
+    return;
+  }
+  $('#startTrio').innerHTML =`<div class="side">${Art.html(HACHU, 0, 240)}</div><div class="mid">${Art.html(DIANA, Art.tierOf(doneCount()), 360)}</div><div class="side">${Art.html(AURORA, 0, 240)}</div>`;
 }
 renderStart();
 // 오른쪽 아래 🔄 : 기록을 모두 지우고 처음(ㄱ)부터 — 실수 방지로 한 번 물어봐요
@@ -147,7 +153,7 @@ function renderMap() {
     road.appendChild(b);
   });
   // 길 위 안내자는 대표 3인방이 번갈아 나와요 (다이아나핑이 제일 자주)
-  mapRep = rnd([DIANA, DIANA, HACHU, AURORA]);
+  mapRep = rnd(T.mapReps ? T.mapReps.map(id => CHAR_BY_ID[id]) : [DIANA, DIANA, HACHU, AURORA]);
   if (mapRep.id === 'aurora' && !save.aurora) mapRep = DIANA;
   $('#mapDiana').innerHTML = Art.html(mapRep, mapRep.id === 'diana' ? Art.tierOf(doneCount()) : 0, 68);
   $('#starCount').textContent = '⭐ ' + (doneCount() * 3);
