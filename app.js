@@ -50,10 +50,19 @@ function renderStart() {
   $('#startTrio').innerHTML = `<div class="side">${Art.html(HACHU, 0, 240)}</div><div class="mid">${Art.html(DIANA, Art.tierOf(doneCount()), 360)}</div><div class="side">${Art.html(AURORA, 0, 240)}</div>`;
 }
 renderStart();
-// 오른쪽 아래 🏠 : 시작 화면으로 (기록은 지우지 않아요)
+// 오른쪽 아래 🔄 : 기록을 모두 지우고 처음(ㄱ)부터 — 실수 방지로 한 번 물어봐요
+function resetAll() {
+  save.done = {}; save.grad = save.bonusGrad = save.aurora = save.lev = false; persist();
+  P = null; $('#lev').classList.remove('show'); closeModal(); show('map');
+}
 $('#btnHome').onclick = () => {
   Sound.play('tap'); try { speechSynthesis.cancel(); } catch (e) { }
-  P = null; $('#lev').classList.remove('show'); closeModal(); show('start');
+  openModal(`<h1>처음부터 다시 할까요?</h1>${Art.html(DIANA, Art.tierOf(doneCount()), 150)}
+    <p>지금까지 모은 친구와 기록이<br>모두 사라져요.</p>
+    <div class="row"><button class="bigbtn" id="bResetYes" style="background:linear-gradient(180deg,#ff9aa8,#ff5f7a);box-shadow:0 8px 0 #c93b55">네, 처음부터!</button>
+    <button class="bigbtn" id="bResetNo" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">아니요</button></div>`);
+  $('#bResetNo').onclick = () => { Sound.play('tap'); closeModal(); };
+  $('#bResetYes').onclick = () => { Sound.play('pop'); resetAll(); Sound.speak('처음부터 다시 시작해요! 화이팅!', 1.3, .92); };
 };
 $('#btnStart').onclick = () => {
   Sound.unlock(); Sound.setSfx(save.sfx); Sound.st.music = save.music;

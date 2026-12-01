@@ -56,7 +56,7 @@ body{background:linear-gradient(160deg,#e9d5ff 0%,#ffd6f1 45%,#c9ecff 100%);heig
 .node.lock:after{content:"🔒";position:absolute;font-size:clamp(18px,4vw,34px)}
 .node .thumb{position:absolute;right:-6px;bottom:-6px;width:42%;filter:drop-shadow(0 2px 2px #0003)}
 .node.perfect:before{content:"💎";position:absolute;left:-4px;top:-6px;font-size:clamp(16px,3vw,26px)}
-.reset{position:fixed;left:10px;bottom:calc(10px + var(--safe-b));opacity:.25;border:0;background:transparent;font-size:22px}
+.reset{display:none;position:fixed;left:10px;bottom:calc(10px + var(--safe-b));opacity:.25;border:0;background:transparent;font-size:22px}
 .home{position:fixed;right:12px;bottom:calc(12px + var(--safe-b));z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;
   width:clamp(62px,9vw,84px);height:clamp(62px,9vw,84px);border:0;border-radius:50%;font:inherit;font-size:clamp(26px,4vw,38px);line-height:1;color:var(--ink);
   background:linear-gradient(180deg,#fff,#ffe0f5);box-shadow:0 5px 0 #d9bdf5,0 8px 16px #9a4bd633;cursor:pointer}
