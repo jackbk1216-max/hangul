@@ -78,14 +78,16 @@ ${acc}${extra}
 
   // 이미지 파일이 있으면 사용, 없으면 SVG
   function html(o, tier = 0, size = 120) {
-    const svg = o.img ? '' : ping(o, tier); // 시즌 친구들(이미지 전용)은 그림 파일만 써서 가볍게
+    // 시즌 친구들(이미지 전용)은 그림 파일만, 영웅 테마(o.hero)는 heroSvg 로 그려요
+    const svg = o.img ? '' : (o.hero && window.heroSvg ? window.heroSvg(o, tier) : ping(o, tier));
+    const DEC = window.TT_DECOS || ['✨', '🎀', '👑', '💎', '💖'];
     // 다이아나핑: 모은 글자 수(tier)에 따라 장식이 늘어나요 (공식 그림 위에 겹쳐 그림)
     let deco = '';
     if (o.id === 'diana' && tier > 0) {
-      deco = `<span class="deco d1">✨</span>` + (tier >= 2 ? `<span class="deco d2">🎀</span>` : '') + (tier >= 3 ? `<span class="deco d3">👑</span>` : '') + (tier >= 4 ? `<span class="deco d4">💎</span><span class="deco d5">💖</span>` : '');
+      deco = `<span class="deco d1">${DEC[0]}</span>` + (tier >= 2 ? `<span class="deco d2">${DEC[1]}</span>` : '') + (tier >= 3 ? `<span class="deco d3">${DEC[2]}</span>` : '') + (tier >= 4 ? `<span class="deco d4">${DEC[3]}</span><span class="deco d5">${DEC[4]}</span>` : '');
     }
     const aura = (o.id === 'diana' && tier >= 4) ? ' aura' : '';
-    return `<div class="pingbox${aura}" style="width:${size}px;height:${size}px" data-pid="${o.id}">${svg}<img class="pingimg" alt="${o.name}" loading="lazy" decoding="async" src="${o.img || 'assets/img/' + o.id + '.png'}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">${deco}</div>`;
+    return `<div class="pingbox${aura}" style="width:${size}px;height:${size}px" data-pid="${o.id}">${svg}${o.hero ? '' : `<img class="pingimg" alt="${o.name}" loading="lazy" decoding="async" src="${o.img || 'assets/img/' + o.id + '.png'}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`}${deco}</div>`;
   }
   // 사진(영화 장면 등) 카드
   function photo(o, size = 96) {

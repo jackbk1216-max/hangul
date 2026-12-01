@@ -86,10 +86,24 @@ const Sound = (() => {
     'E6 . C6 E6 A6 . G6 E6', 'F6 . C6 . A5 . C6 .', 'E6 D6 C6 . G5 . E5 G5', 'B5 . D6 B5 G5 . . .',
     'A5 C6 E6 . A6 . E6 C6', 'F6 . E6 D6 C6 . A5 .', 'D6 . B5 D6 G6 . F6 D6', 'C6 . G5 . E6 . C6 .',
   ].map(l => l.split(' ').map(x => x === '-' || x === '.' ? null : x));
-  const BPM = 124, STEP = 60 / BPM / 2;
+  const TINI = { tri: TRI, prog: PROG, mel: MEL, bpm: 124, bars: 16, lead: 'bell' };
+  // 영웅 테마 곡 (새로 작곡: D단조, 씩씩한 행진곡 느낌)
+  const HTRI = { Dm: ['D3', 'F4', 'A4'], Bb: ['A#2', 'D4', 'F4'], F: ['F2', 'A3', 'C4'], C: ['C3', 'E4', 'G4'], Gm: ['G2', 'A#3', 'D4'], A: ['A2', 'C#4', 'E4'] };
+  const HERO = {
+    tri: HTRI, bpm: 128, bars: 8, lead: 'brass',
+    prog: ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A'],
+    mel: [
+      'D5 . F5 . A5 . F5 A5', 'A#5 . A5 . F5 . D5 .', 'C6 . A5 F5 A5 . C6 .', 'D6 . C6 . G5 . E5 .',
+      'D5 F5 A5 D6 . A5 F5 .', 'A#5 . D6 . F6 . D6 .', 'G5 A#5 D6 . G6 . F6 D6', 'E6 . C#6 . A5 . . .',
+    ].map(l => l.split(' ').map(x => x === '.' ? null : x)),
+  };
+  let SONG = TINI;
+  function setSong(name) { SONG = name === 'hero' ? HERO : TINI; step = 0; }
 
   function schedule() {
+    const STEP = 60 / SONG.bpm / 2;
     while (nextTime < ctx.currentTime + 0.35) {
+      if (SONG.lead === 'brass') { scheduleHero(STEP); continue; }
       const bar = Math.floor(step / 8) % 16, s = step % 8, chord = TRI[PROG[bar]];
       const m = MEL[bar][s];
       if (m) { bell(nf(m), nextTime, 0.6, 0.5, bgmG); if (bar >= 8) tone(nf(m) / 2, nextTime, 0.3, 'triangle', 0.08, bgmG); }
@@ -101,6 +115,18 @@ const Sound = (() => {
       if (s === 0 && bar % 4 === 0) for (let k = 0; k < 4; k++) bell(nf(['C7', 'E7', 'G7', 'C7'][k]) * (k === 3 ? 2 : 1), nextTime + k * STEP * 0.5, 0.25, 0.08, bgmG); // 반짝이
       nextTime += STEP; step++;
     }
+  }
+  // 영웅 곡 한 박자: 금관 느낌 멜로디 + 행진 베이스 + 큰북
+  function scheduleHero(STEP) {
+    const bar = Math.floor(step / 8) % SONG.bars, s = step % 8, chord = SONG.tri[SONG.prog[bar]], m = SONG.mel[bar][s];
+    if (m) { const f = nf(m); tone(f, nextTime, 0.34, 'sawtooth', 0.15, bgmG); tone(f * 1.003, nextTime, 0.34, 'square', 0.05, bgmG); bell(f * 2, nextTime, 0.3, 0.06, bgmG); }
+    tone(nf(chord[0]) * (s % 2 ? 2 : 1), nextTime, 0.2, 'triangle', 0.3, bgmG);               // 두근두근 베이스
+    if (s % 2 === 0) tone(nf(chord[1 + (s / 2) % 2]), nextTime, 0.25, 'sawtooth', 0.05, bgmG);  // 받쳐주는 화음
+    if (s === 0 || s === 3 || s === 4) tone(100, nextTime, 0.16, 'sine', 0.5, bgmG, 38);        // 쿵 쿵-쿵
+    if (s === 2 || s === 6) noise(nextTime, 0.1, 1800, 0.14, bgmG, 0.9);                         // 짝(스네어)
+    if (s % 2 === 1) noise(nextTime, 0.03, 8000, 0.04, bgmG, 2);                                 // 하이햇
+    if (s === 0 && bar % 4 === 0) { bell(nf('D7'), nextTime, 0.3, 0.07, bgmG); bell(nf('A6'), nextTime + STEP * 0.5, 0.3, 0.06, bgmG); }
+    nextTime += STEP; step++;
   }
   function startSynth() {
     if (bgmPlaying || !ensure()) return;
@@ -182,5 +208,5 @@ const Sound = (() => {
   function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
   function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 
-  return { st, play, speak, setVol, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  return { st, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();
