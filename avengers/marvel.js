@@ -183,6 +183,38 @@ HERO_DEFS.forEach(h => {
 // 화보집 사진이 있는 친구는 사진을 써요 (없는 친구는 직접 그린 그림)
 ['tony', 'helmet', 'hachu', 'aurora', 'hulk', 'widow', 'hawk', 'spidey', 'rhodey', 'falcon', 'ant', 'wasp', 'strange', 'marvel', 'panther', 'shuri', 'okoye', 'starlord', 'rocket', 'groot', 'drax']
   .forEach(id => { CHAR_BY_ID[id].img = 'assets/hero/' + id + '.jpg'; });
+// ===== 사진 모음: 아이언맨 슈트 · 스파이더맨 · 토르 · 헐크 · 스트레인지 =====
+// 대표 사진을 더 선명한 것으로 바꾸고, 예전 사진은 "모음" 카드로 남겨요
+CHAR_BY_ID.spidey.img = 'assets/hero/sp_wall.jpg';
+CHAR_BY_ID.aurora.img = 'assets/hero/th_dw.jpg';
+CHAR_BY_ID.hulk.img = 'assets/hero/hulk_art.jpg';
+const VARIANTS = [
+  // [id, 이름, 사진 파일, 대사]
+  ['ironmk3', '아이언맨 마크 3', 'im_mk3', '마크 3 슈트야! 반짝이는 빨강과 금색!'],
+  ['ironmk6', '아이언맨 마크 6', 'im_mk6', '마크 6 슈트! 리펄서 발사!'],
+  ['iron2', '아이언맨 2', 'im_2', '워 머신과 함께 출동!'],
+  ['ironmk43', '아이언맨 마크 43', 'im_mk43', '마크 43! 날개처럼 펼쳐지는 슈트야!'],
+  ['iron3', '아이언맨 3 (빛나는 손)', 'im_3', '손바닥에서 리펄서가 번쩍!'],
+  ['iron1', '아이언맨 (풀 차지)', 'im_1', '아크 리액터 풀 차지! 출발!'],
+  ['spbnd', '스파이더맨 (브랜드 뉴 데이)', 'sp_bnd', '도시를 가로질러 점프!'],
+  ['spasm2', '스파이더맨 (어메이징)', 'sp_asm2', '거꾸로 매달려도 문제없어!'],
+  ['sp4', '스파이더맨 (톰 홀랜드)', 'sp_4', '번개가 쳐도 두렵지 않아!'],
+  ['spfig', '스파이더맨 피규어', 'sp_fig', '거미줄을 쭉쭉!'],
+  ['spjump', '스파이더맨 점프', 'sp_jump', '폴짝! 높이 뛰어올라!'],
+  ['spiron', '스파이더맨 (아이언 스파이더)', 'spidey', '아이언 스파이더 슈트야!'],
+  ['thlt', '토르 (러브 앤 썬더)', 'th_lt', '러브 앤 썬더! 번개 같이 써보자!'],
+  ['thiw', '토르 (스톰브레이커)', 'th_iw', '스톰브레이커 도끼를 높이!'],
+  ['thrag', '토르 (라그나로크)', 'th_rag', '라그나로크의 용감한 토르!'],
+  ['theg', '토르 (엔드게임)', 'th_eg', '엔드게임의 토르야!'],
+  ['thjp', '토르 (번개 포스터)', 'th_jp', '번쩍번쩍 번개의 힘!'],
+  ['thsword', '토르 (번개 검)', 'aurora', '번개 검을 휘두르자!'],
+  ['hulkmv', '헐크 (영화 장면)', 'hulk', '헐크 힘이다!'],
+  ['stgart', '닥터 스트레인지 (일러스트)', 'strange_art', '마법진을 펼쳐볼까?'],
+];
+VARIANTS.forEach(([id, name, file, say]) => {
+  const o = { id, name, say, hero: true, fresh: true, d: {}, img: 'assets/hero/' + file + '.jpg', c1: '#ffd1d1', c2: '#c62828', mark: 'star', acc: 'ribbon' };
+  CHAR_LIST.push(o); CHAR_BY_ID[id] = o;
+});
 // 아이언맨은 직접 그린 "마스크"(헬멧)로 보여줘요. 글자를 모을수록 슈트가 업그레이드돼요 (사진은 토니 스타크·헬멧 카드에 있어요)
 CHAR_BY_ID.diana.maskArt = true; delete CHAR_BY_ID.diana.img;
 // 주인공 5총사: 아이언맨(안내자) · 스파이더맨 · 토르 · 캡틴 아메리카 · 헐크
@@ -213,9 +245,24 @@ for (let n = 10; n <= 20; n++) { const a = String(n)[0], b = String(n)[1]; S[Str
 TRACKS.num = Object.assign({}, TRACKS.num, { levels: NUM20, base: NUM20.length, chars: ['diana', 'hachu', 'aurora', 'hulk', 'starlord', 'diana', 'groot', 'rocket', 'hachu', 'aurora', 'widow', 'hawk', 'diana', 'spidey', 'panther', 'hachu', 'strange', 'aurora', 'marvel', 'diana'] });
 
 // 레벨 친구 배치: 5총사(아이언맨이 제일 많이)가 2/3, 나머지 영웅은 세 코스에 걸쳐 빠짐없이 나와요
-const HEAVY = ['diana', 'spidey', 'diana', 'hachu', 'aurora', 'hulk', 'diana'];
-const OTHERS = ['tony', 'widow', 'hawk', 'helmet', 'strange', 'marvel', 'ant', 'rhodey', 'panther', 'wasp', 'falcon', 'shuri', 'okoye', 'starlord', 'groot', 'rocket', 'vision', 'wanda', 'bucky', 'fury', 'gamora', 'drax'];
-const mixChars = (n, off) => { const out = []; let h = 0, o = off; for (let i = 0; i < n; i++) out.push(i % 3 === 2 ? OTHERS[o++ % OTHERS.length] : HEAVY[h++ % HEAVY.length]); return out; };
+// 5총사 칸(I=아이언맨, S=스파이더맨, C=캡틴, T=토르, H=헐크)은 슈트·포스터 모음 카드를 돌아가며 보여줘요
+const GROUPS = {
+  I: ['diana', 'ironmk3', 'ironmk6', 'iron2', 'ironmk43', 'iron3', 'iron1'],
+  S: ['spidey', 'spbnd', 'spasm2', 'sp4', 'spfig', 'spjump', 'spiron'],
+  T: ['aurora', 'thlt', 'thiw', 'thrag', 'theg', 'thjp', 'thsword'],
+  H: ['hulk', 'hulkmv'], C: ['hachu'],
+};
+const HEAVY = ['I', 'S', 'I', 'C', 'T', 'H', 'I'];
+const OTHERS = ['tony', 'widow', 'hawk', 'helmet', 'strange', 'stgart', 'marvel', 'ant', 'rhodey', 'panther', 'wasp', 'falcon', 'shuri', 'okoye', 'starlord', 'groot', 'rocket', 'vision', 'wanda', 'bucky', 'fury', 'gamora', 'drax'];
+const MC = { I: 0, S: 0, T: 0, H: 0, C: 0 };   // 코스가 바뀌어도 이어서 돌아가요
+const mixChars = (n, off) => {
+  const out = []; let h = 0, o = off;
+  for (let i = 0; i < n; i++) {
+    if (i % 3 === 2) out.push(OTHERS[o++ % OTHERS.length]);
+    else { const k = HEAVY[h++ % HEAVY.length], g = GROUPS[k]; out.push(g[MC[k]++ % g.length]); }
+  }
+  return out;
+};
 TRACKS.ko.chars = mixChars(31, 0); TRACKS.en.chars = mixChars(26, 10); TRACKS.num.chars = mixChars(20, 18);
 
 // 시즌 친구 / 영화 친구는 없어요
@@ -230,7 +277,7 @@ HINT.length = 0; HINT.push('반짝이는 점에서 출발!', '화살표 방향�
 CHEER.length = 0; CHEER.push('괜찮아요, 슈트 재가동!', '조금만 더! 할 수 있어요!', '자비스가 도와줄게요!');
 const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v3 · 아이언맨 HUD',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v4 · 슈트·포스터 모음',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -254,7 +301,7 @@ window.TT = {
     { id: 'friends', icon: '🤝', name: '영웅 10명', test: () => CHAR_LIST.filter(o => charUnlocked(o.id)).length >= 10 },
   ],
   secKo: ['🛡️ 자음 영웅들', '⚡ 모음 영웅들'],
-  repsTitle: '🦸 주인공 5총사', friendsTitle: '🌟 어벤져스 영웅들', freshTitle: '✨ 새 영웅들',
+  repsTitle: '🦸 주인공 5총사', friendsTitle: '🌟 어벤져스 영웅들', freshTitle: '🎬 슈트 · 포스터 모음',
   startRow: ['spidey', 'hachu', 'diana', 'aurora', 'hulk'],                       // 시작 화면: 가운데가 아이언맨
   mapReps: ['diana', 'diana', 'diana', 'spidey', 'hachu', 'aurora', 'hulk'],      // 지도 위 안내자(아이언맨이 제일 자주)
   crowd: '어벤져스', dressWhat: '슈트를 업그레이드했어요!', numSec: '🔢 숫자 1 ~ 20',
