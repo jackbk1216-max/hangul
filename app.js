@@ -4,7 +4,7 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 const KEY = 'tp_hangul_v1';
 
 // ---------- 저장 ----------
-let save = { done: {}, doneEn: {}, doneNum: {}, grad: false, gradEn: false, gradNum: false, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {} };
+let save = { done: {}, doneEn: {}, doneNum: {}, grad: false, gradEn: false, gradNum: false, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 
@@ -24,6 +24,13 @@ const anyGrad = () => save.grad || save.gradEn || save.gradNum;
 const josa = (w, a, b) => { const c = (w || '').trim().slice(-1).charCodeAt(0); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? a : b; };
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const todayCount = () => (save.log && save.log[dayKey()]) || 0;
+// 보너스 친구: 레벨을 끝낼 때마다(반복해도) 아직 못 만난 시즌 친구가 한 명씩 도감에 와요
+function awardFriend() {
+  if (!Array.isArray(save.friends)) save.friends = [];
+  const pool = EXTRA.filter(o => !save.friends.includes(o.id));
+  if (!pool.length) return null;
+  const o = rnd(pool); save.friends.push(o.id); persist(); return o;
+}
 setTrack(save.track);
 Sound.setVol((save.vol && save.vol.m) ?? 1, (save.vol && save.vol.s) ?? 1);
 const pitchOf = i => 0.95 + (i % 7) * 0.1;
@@ -70,7 +77,7 @@ function resetAll() {
   // 지금 보고 있는 코스(한글/ABC/123)만 지워요. 다른 코스와 설정은 그대로예요.
   save[TR.doneKey] = {}; save[TR.gradKey] = false; if (TR.id === 'ko') save.bonusGrad = false;
   if (doneCount() < AURORA_AT) save.aurora = false;
-  if (doneCount() === 0) { save.lev = false; }
+  if (doneCount() === 0) { save.lev = false; save.friends = []; }
   persist();
   P = null; $('#lev').classList.remove('show'); closeModal(); show('map');
 }
@@ -163,7 +170,7 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
       <p style="margin:10px 0 2px"><b>📊 기록</b></p>
-      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/26 · 123 ${Object.keys(save.doneNum).length}/10</p>
+      <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>한글 ${Object.keys(save.done).length}/${TRACKS.ko.levels.length} · ABC ${Object.keys(save.doneEn).length}/26 · 123 ${Object.keys(save.doneNum).length}/10<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명</p>
       <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
@@ -201,7 +208,8 @@ function renderDex() {
     total++; if (unlocked) have++;
     const d = document.createElement('div');
     d.className = 'dcard' + (unlocked ? '' : ' lock') + (sp ? ' sp' : '');
-    const pic = photo ? Art.photo(o, 96) : Art.html(o, o.id === 'diana' ? Art.tierOf(doneCount()) : 0, 96);
+    // 못 만난 시즌 친구는 ❓ 카드로 (그림을 미리 받지 않아 가벼워요)
+    const pic = photo ? Art.photo(o, 96) : (!unlocked && o.img) ? '<div class="qmark">❓</div>' : Art.html(o, o.id === 'diana' ? Art.tierOf(doneCount()) : 0, 96);
     d.innerHTML = (label ? `<span class="lt">${label}</span>` : '') + pic + `<div class="nm">${unlocked ? o.name : '???'}</div>`;
     d.onclick = () => {
       if (!unlocked) { Sound.play('soft'); Sound.speak('아직 만나지 못한 친구예요. 글자를 써서 만나요!', 1.3, .9); return; }
@@ -219,6 +227,12 @@ function renderDex() {
   CHAR_LIST.filter(o => !o.rep && !o.fresh).forEach((o, k) => card(o, charUnlocked(o.id), firstLetter(o.id), false, 0.95 + (k % 7) * 0.1));
   sec('✨ 새 티니핑 친구들 (ABC·123에서 만나요)');
   CHAR_LIST.filter(o => o.fresh).forEach((o, k) => card(o, charUnlocked(o.id), firstLetter(o.id), false, 0.95 + (k % 7) * 0.1));
+  // 시즌별 친구들: 레벨을 끝낼 때마다 한 명씩 보너스로 찾아와요
+  EXTRA_SEASONS.forEach(se => {
+    const list = EXTRA.filter(o => o.season === se), hv = list.filter(o => save.friends.includes(o.id)).length;
+    sec(`🌟 ${se} (${hv}/${list.length})`);
+    list.forEach((o, k) => card(o, save.friends.includes(o.id), '', false, 0.95 + (k % 7) * 0.1));
+  });
   sec(anyGrad() ? '🎬 영화 친구들 (고래보석의 전설)' : '🔒 영화 친구들 (한 코스를 다 끝내면 열려요)');
   MOVIE.forEach((o, k) => card(o, anyGrad(), '', false, 0.9 + (k % 4) * 0.2, true));
   card(LEVIERS, !!save.lev, '', false, 1.1, true);
@@ -505,11 +519,13 @@ function finishLevel() {
   persist();
   const after = Art.tierOf(doneCount());
   const nextI = (() => { for (let k = i + 1; k < LEVELS_RAW.length; k++) if (isOpen(k)) return k; return -1; })();
+  const bonus = awardFriend(); // 아직 못 만난 시즌 친구 한 명
+  const bonusHtml = bonus ? `<div class="bonus"><div class="bt">🎁 보너스 친구!</div>${Art.html(bonus, 0, 96)}<b>${bonus.name}</b></div>` : '';
 
   Sound.play('fanfare'); setTimeout(() => Sound.play('clap'), 500); confetti(perfect ? 120 : 70); if (perfect) setTimeout(() => confetti(70), 600);
   const rk = rnd(Object.keys(ROMI));
   const praiseTxt = Sound.voiceDur('romi_' + rk) ? ROMI[rk] : rnd(PRAISE);
-  setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}이 도감에 들어왔어요!`, 1.3, .9), rk), 700);
+  setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}이 도감에 들어왔어요!${bonus ? ` 그리고 보너스 친구 ${bonus.name}도 왔어요!` : ''}`, 1.3, .9), rk), 700);
   const dress = after > before ? `<p style="color:#e0489e">✨ 다이아나핑이 새 옷으로 갈아입었어요! ✨</p><div style="width:130px;margin:0 auto">${Art.html(DIANA, after, 130)}</div>` : '';
   setTimeout(() => {
     openModal(`
@@ -517,6 +533,7 @@ function finishLevel() {
       <div class="starrow"><span style="animation-delay:.1s">⭐</span><span style="animation-delay:.35s">⭐</span><span style="animation-delay:.6s">⭐</span>${perfect ? '<span style="animation-delay:.85s">💎</span>' : ''}</div>
       ${Art.html(ch, 0, 170)}
       <p><b>${ch.name}</b>이(가) 도감에 들어왔어요! 📖</p>
+      ${bonusHtml}
       ${dress}
       <div class="row">${nextI >= 0 ? '<button class="bigbtn" id="bNext">다음 글자 ▶</button>' : ''}<button class="bigbtn" id="bMap" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">지도 🗺️</button></div>`);
     const cont = (fn) => { Sound.play('tap'); closeModal(); chain(i, fn); };
@@ -599,9 +616,11 @@ function nextQ(Q) {
 function sparkleNow() { /* 퀴즈 정답 연출은 폭죽(confetti)으로 충분해요 */ }
 function endQuiz(Q) {
   const stars = Q.ok >= 5 ? 3 : Q.ok >= 3 ? 2 : 1;
+  const qb = stars === 3 ? awardFriend() : null; // 만점이면 보너스 친구!
   Sound.play('fanfare'); confetti(80);
   openModal(`<h1>퀴즈 끝!</h1><div class="starrow">${'⭐'.repeat(stars).split('').map((s, k) => `<span style="animation-delay:${.1 + k * .25}s">${s}</span>`).join('')}</div>
     ${Art.html(rnd(REPS), 0, 150)}<p>${Q.ok} / 5 맞혔어요!<br>${stars === 3 ? '와, 하나도 안 틀렸어요! 🎉' : stars === 2 ? '잘했어요! 조금만 더! 💪' : '괜찮아요, 또 해봐요! 💖'}</p>
+    ${qb ? `<div class="bonus"><div class="bt">🎁 만점 선물! 보너스 친구</div>${Art.html(qb, 0, 96)}<b>${qb.name}</b></div>` : ''}
     <div class="row"><button class="bigbtn" id="qAgain">한 번 더 🎯</button><button class="bigbtn" id="qEnd" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9">지도 🗺️</button></div>`);
   setTimeout(() => praise(null, stars === 3 ? 'best' : stars === 2 ? 'good' : 'wow'), 500);
   $('#qAgain').onclick = () => { Sound.play('tap'); startQuiz(); };
@@ -611,7 +630,7 @@ $('#btnQuiz').onclick = () => { Sound.play('tap'); startQuiz(); };
 
 // ---------- 기타 ----------
 document.addEventListener('visibilitychange', () => { if (document.hidden) Sound.stopMusic(); else if (save.music && cur !== 'start') Sound.startMusic(); });
-const APP_VER = 'v12 · ABC·123·새 친구·퀴즈';
+const APP_VER = 'v13 · 시즌 친구 100명+';
 $('#ver').textContent = APP_VER;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = !!navigator.serviceWorker.controller;
