@@ -1,0 +1,153 @@
+// ===== 소리: 효과음(합성) / 배경음악(합성 또는 파일) / 음성(TTS) =====
+const Sound = (() => {
+  let ctx = null, master, sfxG, bgmG, noiseBuf;
+  const st = { music: true, sfx: true };
+  let bgmTimer = null, step = 0, nextTime = 0, bgmPlaying = false;
+  let fileAudio = null, fileOk = false;
+
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+      sfxG = ctx.createGain(); sfxG.gain.value = 0.7; sfxG.connect(master);
+      bgmG = ctx.createGain(); bgmG.gain.value = 0.22; bgmG.connect(master);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+
+  const NOTE = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+  function nf(n) { // "E5" -> Hz
+    const m = n.match(/^([A-G])(#?)(\d)$/);
+    const semi = NOTE[m[1]] + (m[2] ? 1 : 0) + (parseInt(m[3]) - 4) * 12;
+    return 440 * Math.pow(2, semi / 12);
+  }
+
+  function tone(f, t, dur, type = 'sine', vol = 0.3, dest = sfxG, glideTo = null) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, freq, vol, dest = sfxG, q = 1) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  function bell(f, t, dur, vol, dest = sfxG) {
+    tone(f, t, dur, 'sine', vol, dest);
+    tone(f * 2, t, dur * 0.6, 'triangle', vol * 0.3, dest);
+    tone(f * 3.01, t, dur * 0.3, 'sine', vol * 0.12, dest);
+  }
+
+  const PENTA = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7', 'E7'];
+  const fx = {
+    tap() { const t = ctx.currentTime; tone(880, t, 0.08, 'sine', 0.25); tone(1320, t + 0.04, 0.1, 'sine', 0.18); },
+    ting(i = 0) { const t = ctx.currentTime; bell(nf(PENTA[i % PENTA.length]), t, 0.5, 0.35); bell(nf(PENTA[(i + 2) % PENTA.length]), t + 0.09, 0.45, 0.22); },
+    soft() { const t = ctx.currentTime; tone(392, t, 0.25, 'triangle', 0.18, sfxG, 294); },
+    sparkle() { const t = ctx.currentTime; for (let i = 0; i < 6; i++) bell(1500 + Math.random() * 2200, t + i * 0.06, 0.25, 0.09); },
+    round() { const t = ctx.currentTime;['C6', 'E6', 'G6', 'C7'].forEach((n, i) => bell(nf(n), t + i * 0.09, 0.5, 0.3)); },
+    clap(dur = 1.6) {
+      const t = ctx.currentTime;
+      for (let i = 0; i < 26; i++) {
+        const tt = t + 0.05 + Math.random() * dur * (0.4 + 0.6 * (1 - i / 40));
+        noise(tt, 0.07 + Math.random() * 0.05, 1200 + Math.random() * 1400, 0.45 - (i / 26) * 0.2, sfxG, 0.8);
+      }
+    },
+    fanfare() {
+      const t = ctx.currentTime;
+      ['C5', 'E5', 'G5', 'C6', 'G5', 'C6', 'E6'].forEach((n, i) => { tone(nf(n), t + i * 0.12, 0.35, 'triangle', 0.22); bell(nf(n) * 2, t + i * 0.12, 0.5, 0.15); });
+      const c = t + 0.9;['C5', 'E5', 'G5', 'C6', 'E6'].forEach(n => tone(nf(n), c, 1.1, 'triangle', 0.14));
+      for (let i = 0; i < 10; i++) bell(1800 + Math.random() * 2400, c + i * 0.08, 0.3, 0.08);
+    },
+    pop() { const t = ctx.currentTime; tone(300, t, 0.12, 'sine', 0.3, sfxG, 900); },
+    magic() { const t = ctx.currentTime; for (let i = 0; i < 12; i++) bell(nf(PENTA[i % 8]) * (i > 7 ? 2 : 1), t + i * 0.07, 0.4, 0.18); },
+  };
+
+  // ---- 배경음악 (오르골풍 합성 루프) ----
+  // 새로 작곡한 16마디 곡 (C장조, 통통 튀는 마법소녀 분위기)
+  const TRI = { C: ['C3', 'E4', 'G4'], G: ['G2', 'B3', 'D4'], Am: ['A2', 'C4', 'E4'], F: ['F2', 'A3', 'C4'] };
+  const PROG = ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'];
+  const MEL = [
+    'G5 . E5 G5 C6 . B5 G5', 'D6 . B5 . G5 . . .', 'C6 . E6 . A5 C6 B5 A5', 'A5 . C6 A5 F5 . . .',
+    'E5 G5 C6 . E6 . D6 C6', 'B5 . D6 . G6 . F6 D6', 'C6 . A5 . F5 A5 C6 .', 'D6 B5 G5 B5 D6 . . .',
+    'E6 . C6 E6 A6 . G6 E6', 'F6 . C6 . A5 . C6 .', 'E6 D6 C6 . G5 . E5 G5', 'B5 . D6 B5 G5 . . .',
+    'A5 C6 E6 . A6 . E6 C6', 'F6 . E6 D6 C6 . A5 .', 'D6 . B5 D6 G6 . F6 D6', 'C6 . G5 . E6 . C6 .',
+  ].map(l => l.split(' ').map(x => x === '-' || x === '.' ? null : x));
+  const BPM = 124, STEP = 60 / BPM / 2;
+
+  function schedule() {
+    while (nextTime < ctx.currentTime + 0.35) {
+      const bar = Math.floor(step / 8) % 16, s = step % 8, chord = TRI[PROG[bar]];
+      const m = MEL[bar][s];
+      if (m) { bell(nf(m), nextTime, 0.6, 0.5, bgmG); if (bar >= 8) tone(nf(m) / 2, nextTime, 0.3, 'triangle', 0.08, bgmG); }
+      if (s % 2 === 0) tone(nf(chord[1 + (s / 2) % 2]), nextTime, 0.3, 'sine', 0.14, bgmG); // 아르페지오
+      if (s === 0 || s === 3 || s === 4 || s === 7) tone(nf(chord[0]) * (s === 3 || s === 7 ? 2 : 1), nextTime, 0.3, 'triangle', 0.26, bgmG); // 통통 베이스
+      if (s === 0 || s === 4) tone(110, nextTime, 0.12, 'sine', 0.3, bgmG, 45); // 부드러운 킥
+      if (s === 2 || s === 6) noise(nextTime, 0.08, 2200, 0.09, bgmG, 1.2); // 짝! 하는 작은 박수 소리
+      if (s % 2 === 1) noise(nextTime, 0.04, 7000, 0.05, bgmG, 2); // 하이햇
+      if (s === 0 && bar % 4 === 0) for (let k = 0; k < 4; k++) bell(nf(['C7', 'E7', 'G7', 'C7'][k]) * (k === 3 ? 2 : 1), nextTime + k * STEP * 0.5, 0.25, 0.08, bgmG); // 반짝이
+      nextTime += STEP; step++;
+    }
+  }
+  function startSynth() {
+    if (bgmPlaying || !ensure()) return;
+    bgmPlaying = true; step = 0; nextTime = ctx.currentTime + 0.1;
+    bgmTimer = setInterval(schedule, 120);
+  }
+  function stopSynth() { bgmPlaying = false; clearInterval(bgmTimer); }
+
+  // 파일 BGM (assets/audio/bgm.mp3 가 있으면 우선 사용)
+  function probeFile() {
+    try {
+      const a = new Audio('assets/audio/bgm.mp3'); a.loop = true; a.volume = 0.5; a.preload = 'auto';
+      a.addEventListener('canplaythrough', () => { fileOk = true; fileAudio = a; if (st.music && started) { stopSynth(); a.play().catch(() => { }); } }, { once: true });
+      a.addEventListener('error', () => { fileOk = false; }, { once: true });
+    } catch (e) { }
+  }
+
+  let started = false;
+  function startMusic() {
+    started = true; if (!st.music) return; ensure();
+    if (fileOk && fileAudio) fileAudio.play().catch(() => { }); else startSynth();
+  }
+  function stopMusic() { stopSynth(); if (fileAudio) fileAudio.pause(); }
+  function setMusic(on) { st.music = on; if (on) startMusic(); else stopMusic(); }
+
+  // ---- 음성 (TTS) ----
+  let koVoice = null;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const vs = speechSynthesis.getVoices();
+    koVoice = vs.find(v => /ko[-_]KR/i.test(v.lang) && /(yuna|sunhi|heami|seoyeon|google)/i.test(v.name)) || vs.find(v => /^ko/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  let duckT = null;
+  function speak(text, pitch = 1.25, rate = 0.9, onend) {
+    if (!st.sfx || !('speechSynthesis' in window)) { onend && setTimeout(onend, 800); return; }
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; if (koVoice) u.voice = koVoice; u.pitch = pitch; u.rate = rate; u.volume = 1;
+      const duck = (v) => { if (bgmG) bgmG.gain.setTargetAtTime(v, ctx.currentTime, 0.1); if (fileAudio) fileAudio.volume = v > 0.1 ? 0.5 : 0.15; };
+      u.onstart = () => { duck(0.07); clearTimeout(duckT); duckT = setTimeout(() => duck(0.22), 8000); };
+      u.onend = u.onerror = () => { clearTimeout(duckT); duck(0.22); onend && onend(); };
+      speechSynthesis.speak(u);
+    } catch (e) { onend && setTimeout(onend, 500); }
+  }
+
+  function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
+  function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
+
+  return { st, play, speak, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+})();

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="티니핑 한글">
+<meta name="theme-color" content="#c9a7ff">
+<title>티니핑 한글 쓰기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+
+<!-- 시작 화면 -->
+<section id="start" class="screen active">
+  <div class="title">
+    <div class="t1">티니핑과 함께</div>
+    <div class="t2">한글 쓰기 ✨</div>
+  </div>
+  <div id="startTrio" class="trio"></div>
+  <button id="btnStart" class="bigbtn">시작하기 💖</button>
+  <div class="tip">소리가 나와요. 음량을 켜 주세요 🔊</div>
+</section>
+
+<!-- 길 지도 -->
+<section id="map" class="screen">
+  <header class="bar">
+    <div id="mapDiana" class="mascot-s"></div>
+    <div class="bubble" id="mapBubble">반짝반짝! 같이 써볼까요?</div>
+    <div class="stats"><span id="starCount">⭐ 0</span></div>
+    <div class="btns">
+      <button class="ibtn" id="btnDex" aria-label="도감">📖</button>
+      <button class="ibtn" id="btnMusic" aria-label="음악">🎵</button>
+      <button class="ibtn" id="btnSfx" aria-label="소리">🔊</button>
+    </div>
+  </header>
+  <div id="road" class="road"></div>
+  <button class="reset" id="btnReset" aria-label="처음부터(길게 누르기)">⟲</button>
+</section>
+
+<!-- 쓰기 화면 -->
+<section id="play" class="screen">
+  <header class="bar">
+    <button class="ibtn" id="btnBack" aria-label="뒤로">⬅️</button>
+    <div class="letterinfo"><span id="lgl">ㄱ</span><span id="lnm">기역</span><span id="lex">🐱</span></div>
+    <div class="rounds" id="rounds"></div>
+    <div id="playPing" class="mascot-s"></div>
+  </header>
+  <div class="stage"><canvas id="board"></canvas></div>
+  <div class="lev" id="lev"><div class="levpic"><img src="assets/img/movie/leviers.jpg" alt="레비어스"><i class="s1">🎀</i><i class="s2">💖</i><i class="s3">✨</i></div><span id="levSay">레비어스가 힘내래요!</span></div>
+  <div class="say" id="say">따라 써볼까요?</div>
+</section>
+
+<!-- 도감 -->
+<section id="dex" class="screen">
+  <header class="bar">
+    <button class="ibtn" id="dexBack" aria-label="뒤로">⬅️</button>
+    <h2>티니핑 도감 📖</h2>
+    <div class="stats"><span id="dexCount"></span></div>
+  </header>
+  <div id="dexGrid" class="dexgrid"></div>
+</section>
+
+<!-- 팝업 -->
+<div id="modal" class="modal"><div class="card" id="modalCard"></div></div>
+
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

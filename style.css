@@ -1,0 +1,134 @@
+:root{
+  --p1:#c9a7ff; --p2:#ffb8e6; --p3:#8fd8ff; --ink:#5a2d91; --soft:#fff7fd; --gold:#ffd54f;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+  font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink)}
+body{background:linear-gradient(160deg,#e9d5ff 0%,#ffd6f1 45%,#c9ecff 100%);height:100dvh}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg i{position:absolute;font-style:normal;opacity:.7;animation:float linear infinite}
+@keyframes float{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-12vh) rotate(360deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+.screen{position:fixed;inset:0;display:none;flex-direction:column;z-index:1;padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+.screen.active{display:flex;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+
+/* 시작 */
+#start{align-items:center;justify-content:center;gap:2vh;text-align:center}
+.title .t1{font-size:clamp(22px,4vw,40px);color:#a35bd6}
+.title .t2{font-size:clamp(40px,9vw,92px);line-height:1.05;background:linear-gradient(90deg,#ff6fc4,#9b6bff,#35b8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #fff)}
+.bigmascot{width:min(52vw,36vh);animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(2deg)}}
+.bigbtn{font:inherit;font-size:clamp(26px,5vw,44px);padding:.35em 1.4em;border:0;border-radius:999px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#ff8fd0,#c06bff);box-shadow:0 8px 0 #9a4bd6,0 14px 24px #9a4bd655;animation:pulse 1.6s infinite}
+.bigbtn:active{transform:translateY(6px);box-shadow:0 2px 0 #9a4bd6}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.tip{font-size:clamp(14px,2.4vw,20px);opacity:.75}
+
+/* 상단 바 */
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:76px;flex:0 0 auto}
+.bar h2{margin:0;font-size:clamp(22px,4vw,34px);flex:1}
+.mascot-s{width:68px;flex:0 0 68px}
+.bubble{flex:1;background:#fff;border-radius:20px;padding:10px 16px;font-size:clamp(16px,2.8vw,26px);position:relative;box-shadow:0 3px 0 #e6d2ff;min-width:0}
+.bubble:before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.stats{background:#fff;border-radius:999px;padding:6px 14px;font-size:clamp(18px,3vw,28px);box-shadow:0 3px 0 #e6d2ff;white-space:nowrap}
+.btns{display:flex;gap:8px}
+.ibtn{font-size:clamp(22px,3.4vw,32px);width:clamp(46px,7vw,60px);height:clamp(46px,7vw,60px);border:0;border-radius:50%;background:#fff;box-shadow:0 4px 0 #e6d2ff;cursor:pointer;flex:0 0 auto}
+.ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 #e6d2ff}
+.ibtn.off{opacity:.45;filter:grayscale(1)}
+
+@media(max-width:560px){.bubble{display:none}.bar{justify-content:space-between}.stats{margin-left:auto}}
+
+/* 길 지도 */
+.road{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 12px 90px;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,22px) 10px;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+@media(min-width:900px){.road{grid-template-columns:repeat(6,1fr)}}
+.sec{grid-column:1/-1;text-align:center;font-size:clamp(18px,3vw,28px);color:#fff;background:linear-gradient(90deg,#ff9ad8,#a888ff);border-radius:999px;padding:4px 14px;margin:6px 0}
+.node{position:relative;aspect-ratio:1;border:0;border-radius:50%;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#fff,#ffe0f5 60%,#e0c8ff);box-shadow:0 6px 0 #cfa8f5,0 10px 16px #9a4bd633;color:var(--ink)}
+.node .gl{font-size:clamp(34px,8vw,70px);line-height:1}
+.node .stars{font-size:clamp(10px,2vw,16px);letter-spacing:1px}
+.node.done{background:radial-gradient(circle at 35% 30%,#fffbe0,#ffe7a0 60%,#ffc9ee)}
+.node.next{animation:pulse 1.2s infinite;outline:5px solid #ff7ac8;outline-offset:3px}
+.node.lock{background:#e8dff2;box-shadow:0 6px 0 #c9bad9;color:#a995bd;cursor:default}
+.node.lock .gl{opacity:.35}
+.node.lock:after{content:"🔒";position:absolute;font-size:clamp(18px,4vw,34px)}
+.node .thumb{position:absolute;right:-6px;bottom:-6px;width:42%;filter:drop-shadow(0 2px 2px #0003)}
+.node.perfect:before{content:"💎";position:absolute;left:-4px;top:-6px;font-size:clamp(16px,3vw,26px)}
+.reset{position:fixed;right:10px;bottom:calc(10px + var(--safe-b));opacity:.25;border:0;background:transparent;font-size:22px}
+
+/* 쓰기 */
+.letterinfo{display:flex;align-items:baseline;gap:10px;background:#fff;border-radius:22px;padding:6px 18px;box-shadow:0 3px 0 #e6d2ff}
+#lgl{font-size:clamp(34px,6vw,56px);color:#e0489e}
+#lnm{font-size:clamp(20px,3.4vw,32px)}
+#lex{font-size:clamp(24px,4vw,40px)}
+.rounds{display:flex;gap:6px;flex:1;justify-content:center;font-size:clamp(24px,4vw,38px)}
+.rounds span{opacity:.3;transition:.3s}.rounds span.on{opacity:1;transform:scale(1.15)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:4px 12px}
+#board{background:rgba(255,255,255,.88);border-radius:36px;box-shadow:0 10px 0 #d9bdf5,0 18px 30px #9a4bd644;touch-action:none;max-width:100%;max-height:100%}
+.say{flex:0 0 auto;text-align:center;font-size:clamp(20px,4vw,34px);padding:6px 16px 14px;min-height:64px;color:#a0307c}
+
+/* 도감 */
+.dexgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;padding:10px 16px 40px;align-content:start;touch-action:pan-y}
+.dcard{background:#fff;border-radius:24px;padding:10px 8px 8px;text-align:center;box-shadow:0 5px 0 #e0c8ff;cursor:pointer;position:relative}
+.dcard .nm{font-size:clamp(16px,2.4vw,22px);margin-top:4px}
+.dcard .lt{position:absolute;left:8px;top:6px;font-size:20px;color:#e0489e}
+.dcard.lock{background:#efe8f7;box-shadow:0 5px 0 #d4c6e4}
+.dcard.lock .pingbox{filter:brightness(0) opacity(.18)}
+.dcard.lock .nm{opacity:.5}
+.dcard.sp{background:linear-gradient(180deg,#fff,#f4e6ff)}
+.dcard.sp:after{content:"✨";position:absolute;right:8px;top:6px}
+.dcard.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.12) rotate(-3deg)}60%{transform:scale(1.05) rotate(3deg)}}
+
+/* 캐릭터 박스 */
+.pingbox{position:relative;margin:0 auto}
+.pingbox svg,.pingbox .pingimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pingbox.hasimg svg{display:none}
+.pingbox.hasimg .pingimg{border-radius:18%}
+.pingbox.photo .pingimg{border-radius:22%;object-fit:cover;box-shadow:0 3px 8px #5a2d9133}
+.mascot-s .pingbox,.bigmascot .pingbox{width:100%!important;height:auto!important;aspect-ratio:1}
+.deco{position:absolute;font-size:22%;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px #0004);animation:twinkle 1.8s ease-in-out infinite}
+.deco.d1{right:2%;top:6%}.deco.d2{left:2%;bottom:6%;animation-delay:.3s}
+.deco.d3{left:50%;top:-8%;transform:translateX(-50%);font-size:30%;animation:none}
+.deco.d4{right:2%;bottom:6%;animation-delay:.6s}.deco.d5{left:4%;top:10%;animation-delay:.9s}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(12deg);opacity:.75}}
+.deco.d3{animation:crown 2s ease-in-out infinite}
+@keyframes crown{50%{transform:translateX(-50%) translateY(-6%)}}
+.pingbox.aura{filter:drop-shadow(0 0 10px #ffe97a) drop-shadow(0 0 22px #ff9ae8)}
+.trio{display:flex;align-items:flex-end;justify-content:center;gap:0;width:min(92vw,720px)}
+.trio .side{width:30%;margin-bottom:2%}.trio .mid{width:42%}
+.trio .side:first-child{animation:bob 2.6s ease-in-out infinite}.trio .side:last-child{animation:bob 2.9s ease-in-out infinite .4s}
+.trio .pingbox{width:100%!important;height:auto!important;aspect-ratio:1}
+
+/* 레비어스 응원 */
+.lev{position:absolute;left:10px;bottom:70px;z-index:5;display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0;transform:translateY(30px) scale(.8);transition:.35s cubic-bezier(.2,1.5,.4,1)}
+.lev.show{opacity:1;transform:none}
+.levpic{position:relative;width:clamp(72px,13vw,120px);aspect-ratio:1;animation:bob 1.6s ease-in-out infinite}
+.levpic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:50%;border:4px solid #ffd6f0;box-shadow:0 6px 16px #ff8ad066;filter:saturate(.6) brightness(1.15) contrast(.85) blur(1px)}
+.levpic:after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,#ffd6f055,#ffb8e6aa)}
+.levpic i{position:absolute;font-style:normal;z-index:2;font-size:clamp(20px,3.6vw,32px);filter:drop-shadow(0 1px 2px #0003)}
+.levpic .s1{left:-6px;top:-8px}.levpic .s2{right:-6px;bottom:2px}.levpic .s3{right:2px;top:-6px}
+.pingbox.photo.soft .pingimg{border-radius:50%;filter:saturate(.55) brightness(1.2) contrast(.8) blur(1.5px)}
+.pingbox.photo.soft:after{content:"🎀";position:absolute;left:-2px;top:-4px;font-size:26px}
+.lev span{background:#fff;color:#2f6fd0;border-radius:18px;padding:6px 12px;font-size:clamp(14px,2.6vw,22px);box-shadow:0 3px 0 #bcd8ff;max-width:46vw}
+.dcard .pingbox{margin:0 auto}
+.sec2{grid-column:1/-1;text-align:center;font-size:clamp(16px,2.6vw,24px);color:#fff;background:linear-gradient(90deg,#7ac8ff,#9b8cff);border-radius:999px;padding:4px 14px;margin:6px 0}
+
+/* 팝업 */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#5a2d9155;backdrop-filter:blur(4px)}
+.modal.show{display:flex;animation:fadein .25s}
+.card{background:linear-gradient(180deg,#fff,#fff0fb);border-radius:36px;padding:22px 26px 26px;text-align:center;max-width:min(92vw,560px);max-height:92dvh;overflow:auto;box-shadow:0 12px 0 #d9bdf5,0 24px 50px #4a1d8a66;border:5px solid #fff;position:relative}
+.card h1{margin:0 0 4px;font-size:clamp(26px,5.4vw,44px);color:#e0489e}
+.card p{margin:6px 0 14px;font-size:clamp(18px,3.6vw,28px)}
+.card .pingbox{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:none}}
+.card .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.card .bigbtn{animation:none;font-size:clamp(22px,4.4vw,34px)}
+.starrow{font-size:clamp(34px,8vw,60px);letter-spacing:6px}
+.starrow span{display:inline-block;animation:pop .6s cubic-bezier(.2,1.8,.4,1) both}
+.cert{border:6px double #e0b0ff;border-radius:20px;padding:12px;background:#fffdf5}
+.party{display:flex;flex-wrap:wrap;gap:0;justify-content:center;margin:6px 0}
+.party .pingbox{width:54px!important;height:58px!important;animation:bob 1.6s ease-in-out infinite}
+.mini{font-size:15px;opacity:.7}
