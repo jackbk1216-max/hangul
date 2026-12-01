@@ -18,6 +18,8 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('#' + id).classList.add('active');
   cur = id;
+  $('#btnHome').classList.toggle('show', id !== 'start');
+  if (id === 'start') renderStart();
   if (id === 'map') renderMap();
   if (id === 'dex') renderDex();
   if (id === 'play') requestAnimationFrame(resizeBoard);
@@ -44,7 +46,15 @@ function closeModal() { $('#modal').classList.remove('show'); }
 
 // ---------- 시작 ----------
 // 대표 3인방: 가운데 다이아나핑, 양옆 하츄핑·오로라핑
-$('#startTrio').innerHTML = `<div class="side">${Art.html(HACHU, 0, 240)}</div><div class="mid">${Art.html(DIANA, Art.tierOf(doneCount()), 360)}</div><div class="side">${Art.html(AURORA, 0, 240)}</div>`;
+function renderStart() {
+  $('#startTrio').innerHTML = `<div class="side">${Art.html(HACHU, 0, 240)}</div><div class="mid">${Art.html(DIANA, Art.tierOf(doneCount()), 360)}</div><div class="side">${Art.html(AURORA, 0, 240)}</div>`;
+}
+renderStart();
+// 오른쪽 아래 🏠 : 시작 화면으로 (기록은 지우지 않아요)
+$('#btnHome').onclick = () => {
+  Sound.play('tap'); try { speechSynthesis.cancel(); } catch (e) { }
+  P = null; $('#lev').classList.remove('show'); closeModal(); show('start');
+};
 $('#btnStart').onclick = () => {
   Sound.unlock(); Sound.setSfx(save.sfx); Sound.st.music = save.music;
   Sound.startMusic(); Sound.play('magic'); Sound.speak('안녕! 나는 다이아나핑이야. 나랑 같이 한글을 써보자!', 1.3, 0.92);
