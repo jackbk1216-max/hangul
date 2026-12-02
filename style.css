@@ -265,3 +265,43 @@ body:not(.theme-marvel) .dcard:not(.lock):hover .pingbox{animation:bump .6s}
 .lovebar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff9ad8,#ff5fa2);transition:width .4s}
 .emopop{position:fixed;left:50%;top:42%;z-index:80;pointer-events:none;font-size:clamp(90px,26vw,200px);transform:translate(-50%,-50%) scale(0);animation:emopop 1.6s cubic-bezier(.2,1.5,.4,1) forwards;filter:drop-shadow(0 6px 10px #0004)}
 @keyframes emopop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg)}25%{transform:translate(-50%,-50%) scale(1.15) rotate(6deg)}45%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,-190%) scale(.5) rotate(10deg);opacity:0}}
+
+/* ===== v19: 더하기·빼기 / 단어 공부 공용 ===== */
+.dots i.x{background:#e3d6ee;box-shadow:none;opacity:.5;position:relative}
+.dots i.x:after{content:"✕";position:absolute;inset:0;font-style:normal;font-size:10px;line-height:1;color:#c0489e;text-align:center;display:flex;align-items:center;justify-content:center}
+.dots i.t{animation:dotpop .5s cubic-bezier(.2,1.8,.4,1) both;animation-delay:var(--d,0s)}
+.dots i.x{animation:dotfade .6s ease both;animation-delay:var(--d,0s)}
+@keyframes dotpop{from{transform:scale(0)}to{transform:none}}
+@keyframes dotfade{from{opacity:1;background:#ffb3de}to{opacity:.5}}
+.nline{display:flex;justify-content:center;gap:4px;margin:8px auto;flex-wrap:nowrap}
+.nl{min-width:clamp(30px,8vw,46px);padding:6px 0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e6d2ff;font-size:clamp(16px,4vw,24px);transition:.25s}
+.nl.from{background:#ffd9ef;box-shadow:0 3px 0 #ffb3de;transform:translateY(-3px)}
+.nl.to{background:#fff3c4;box-shadow:0 3px 0 #ffd77a}
+.nl.hop{background:linear-gradient(180deg,#c9a7ff,#9b6bff);color:#fff;transform:translateY(-8px) scale(1.12);box-shadow:0 6px 0 #6f45c9}
+.qopts.c3{grid-template-columns:repeat(3,1fr)}
+.qopt.txt{font-size:clamp(26px,6.4vw,42px)}
+.qchar{width:60px;margin:0 auto 2px}.qchar .pingbox{margin:0 auto}
+.qchar.cheer{animation:jump .55s cubic-bezier(.3,1.6,.4,1)}.qchar.oops{animation:shake .4s}
+/* 풍선 터뜨리기 */
+.balwrap{position:fixed;inset:0;z-index:45;background:linear-gradient(180deg,#8fd8ff,#d6f0ff 60%,#fff6fb);overflow:hidden}
+.balhud{position:absolute;top:calc(8px + var(--safe-t));left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:3}
+.balq{flex:1;background:#fff;border-radius:22px;padding:8px 16px;font-size:clamp(28px,7vw,52px);color:#e0489e;text-align:center;box-shadow:0 4px 0 #bcd8ff}
+.balsc{background:#fff;border-radius:999px;padding:6px 12px;font-size:clamp(14px,3vw,22px);box-shadow:0 3px 0 #bcd8ff;white-space:nowrap}
+.balsky{position:absolute;inset:0}
+.bln{position:absolute;bottom:-150px;width:clamp(74px,19vw,120px);aspect-ratio:.82;border:0;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;font:inherit;font-size:clamp(30px,8vw,52px);color:#fff;text-shadow:0 2px 0 #0003;cursor:pointer;animation:balrise linear forwards;box-shadow:inset -8px -10px 18px #0002}
+.bln:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:44px;background:#ffffffaa}
+@keyframes balrise{to{transform:translateY(-135vh)}}
+.bln.wob{animation:none;transform:rotate(8deg)}
+.bln.popped{animation:balpop .5s ease-out forwards}.bln.fade{opacity:.25;transition:.4s}
+@keyframes balpop{to{transform:translateY(-20px) scale(1.8);opacity:0}}
+/* 단어 번쩍 */
+.wcard{margin:6px auto;padding:10px 12px 14px;border-radius:24px;background:#ffffffcc;max-width:340px;position:relative}
+.wemo{font-size:clamp(70px,22vw,130px);line-height:1.05;transition:.45s}
+.wtxt{font-size:clamp(40px,11vw,70px);letter-spacing:.06em;color:#e0489e;transition:.45s}
+.wtxt b{color:#2b6fe0}
+.wcard.poof .wemo,.wcard.poof .wtxt{opacity:0;transform:scale(.3) rotate(25deg);filter:blur(6px)}
+.wcount{height:8px;border-radius:6px;background:#0002;overflow:hidden;margin-top:8px}
+.wcount i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#ffd54f,#ff6a5a);animation:gt linear forwards}
+.wq{font-size:clamp(26px,7vw,40px);color:#7a3fb0;padding:18px 0}
+.wcons{font-size:clamp(38px,9vw,62px)}
+.whint{font-size:clamp(14px,2.8vw,20px);opacity:.75}

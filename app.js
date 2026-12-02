@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v18 · 도감 친구 카드',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v19 · 더하기·빼기',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -21,7 +21,7 @@ const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' }
   MAGIC ? { glow: true, trail: true, rings: true, petal: ['✨', '💖', '⭐', '🌸', '💜', '🦋'], ring: '#ff9ad8', spark: ['#ff7ac8', '#ffd54f', '#7de3ff', '#ffffff', '#b388ff'] } : {}, T.fx || {});
 
 // ---------- 저장 ----------
-let save = { done: {}, doneEn: {}, doneNum: {}, doneN100: {}, doneGugu: {}, grad: false, gradEn: false, gradNum: false, gradN100: false, gradGugu: false, gugu: { best: {}, wrong: {} }, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
+let save = { done: {}, doneEn: {}, doneNum: {}, doneN100: {}, doneGugu: {}, doneCalc: {}, doneWord: {}, gradCalc: false, gradWord: false, calc: { best: {}, wrong: {} }, word: { best: {}, wrong: {} }, grad: false, gradEn: false, gradNum: false, gradN100: false, gradGugu: false, gugu: { best: {}, wrong: {} }, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 
@@ -34,7 +34,7 @@ function setTrack(id) {
 const DN = () => save[TR.doneKey];                                   // 지금 코스에서 끝낸 글자들
 const doneCount = () => Object.values(TRACKS).reduce((s, t) => s + Object.keys(save[t.doneKey] || {}).length, 0);
 const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (DN()[i]) n++; return n; };
-const isOpen = i => save.free || i === 0 || (TR.special === 'gugu' && i === BASE_COUNT - 1 ? [0, 1, 2, 3, 4, 5, 6, 7].every(k => DN()[k]) : (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1]))));
+const isOpen = i => save.free || i === 0 || (TR.boss && i === BASE_COUNT - 1 ? LEVELS_RAW.slice(0, -1).every((_, k) => DN()[k]) : (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1]))));
 const charOf = i => CHAR_BY_ID[LEVEL_CHARS[i]];
 const anyGrad = () => save.grad || save.gradEn || save.gradNum;
 // 받침 있으면 을/은, 없으면 를/는
@@ -184,6 +184,11 @@ function renderMap() {
     } else if (TR.id === 'gugu') {
       if (i === 0) sec('✖️ 구구단 (2단 ~ 9단)');
       if (i === 8) sec([0, 1, 2, 3, 4, 5, 6, 7].every(k => DN()[k]) ? '🏆 섞어서 도전!' : '🔒 2단~9단을 모두 마치면 열려요');
+    } else if (TR.id === 'calc') {
+      if (i === 0) sec('➕ 더하기 (+1 ~ +5)'); if (i === 5) sec('➖ 빼기 (−1 ~ −5)');
+      if (i === 10) sec(LEVELS_RAW.slice(0, -1).every((_, k) => DN()[k]) ? '🏆 섞어서 도전!' : '🔒 더하기·빼기를 모두 마치면 열려요');
+    } else if (TR.id === 'word') {
+      if (i === 0) sec('🔍 자음 단어 스캔'); if (i === 14) sec(LEVELS_RAW.slice(0, -1).every((_, k) => DN()[k]) ? '🏆 섞어서 도전!' : '🔒 자음 단어를 모두 마치면 열려요');
     } else if (i === 0) sec(T.numSec);
     const b = document.createElement('button');
     const open = isOpen(i), d = DN()[i];
@@ -366,7 +371,7 @@ function introHtml(L) {
   return `<p>${L[3]} ${L[2]}!</p><p class="mini" style="font-size:1.1em;opacity:.8">${L[0]} = ${L[1]} · ${numKo(L[0])} · ${L[4]}</p>`;
 }
 function startLevel(i) {
-  if (TR.special === 'gugu') { if (window.startGugu) startGugu(i); return; }
+  if (TR.special) { const fn = (window.SPECIAL || {})[TR.special]; if (fn) fn(i); return; }
   const L = LEVELS_RAW[i], ch = charOf(i);
   const intro = `
     <h1>${ch.name} 등장!</h1>
@@ -664,6 +669,8 @@ function chain(i, then) {
       num: { say: `축하해요! 숫자를 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 123 졸업장 🎓', body: T.numGrad, btn: '야호! 🎉' },
       n100: { say: `대단해요! 숫자 백까지 모두 썼어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 숫자 100 졸업장 🎓', body: '1부터 100까지<br><b>숫자 100개를 모두 썼어요!</b>', btn: '야호! 🎉' },
       gugu: { say: `축하해요! 구구단을 모두 마쳤어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 구구단 졸업장 🎓', body: '2단부터 9단까지, 그리고 도전까지!<br><b>구구단 박사가 됐어요!</b>', btn: '야호! 🎉' },
+      calc: { say: `축하해요! 더하기와 빼기를 모두 마쳤어요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 졸업장을 줄게요!`, title: '🎓 더하기·빼기 졸업장 🎓', body: '+1부터 −5까지, 그리고 도전까지!<br><b>계산 박사가 됐어요!</b>', btn: '야호! 🎉' },
+      word: { say: '축하해요! 자음 단어를 모두 마쳤어요! 단어 박사님이에요!', title: '🎓 단어 박사 졸업장 🎓', body: 'ㄱ부터 ㅎ까지 단어를 모두 익혔어요!<br><b>단어 박사가 됐어요!</b>', btn: '야호! 🎉' },
     }[TR.id];
     Sound.speak(GR.say, 1.3, .9, () => romiLine('thanks', '고마워!'));
     openModal(`<div class="cert"><h1>${GR.title}</h1><div style="width:190px;margin:0 auto">${Art.html(DIANA, 4, 190)}</div>
@@ -692,7 +699,7 @@ function quizSay(i) {
   else Sound.speak(`${L[1]}! ${numKo(L[0])}!`, p, .85);
 }
 function startQuiz() {
-  if (TR.special === 'gugu') { if (window.startGuguFree) startGuguFree(); return; } // 구구단 코스에서는 구구단 퀴즈
+  if (TR.special) { const fn = (window.SPECIAL_FREE || {})[TR.special]; if (fn) fn(); return; } // 특별 코스(구구단·더하기빼기·단어)는 자기 퀴즈
   const pool = LEVELS_RAW.map((_, i) => i).filter(i => DN()[i] || save.free);
   if (pool.length < 3) {
     Sound.play('soft');

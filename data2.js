@@ -120,3 +120,11 @@ const GUGU_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), n + '단', sin
 const GUGU_CHARS = ['diana', 'hachu', 'aurora', 'baro', 'aza', 'chacha', 'lala', 'sasha', 'joa'];
 TRACKS.n100 = { id: 'n100', label: '100', levels: N100_LEVELS, chars: N100_CHARS, base: 100, lang: 'ko-KR', doneKey: 'doneN100', gradKey: 'gradN100' };
 TRACKS.gugu = { id: 'gugu', label: '구구단', levels: GUGU_LEVELS, chars: GUGU_CHARS, base: GUGU_LEVELS.length, lang: 'ko-KR', doneKey: 'doneGugu', gradKey: 'gradGugu', special: 'gugu' };
+
+// ===== 더하기 · 빼기 (30 이하, 1~5씩) =====
+const CALC_LEVELS = [1, 2, 3, 4, 5].map(k => ['+' + k, '더하기 ' + k, sinoNum(k) + ' 더하기', '➕', 'Plus ' + k])
+  .concat([1, 2, 3, 4, 5].map(k => ['−' + k, '빼기 ' + k, sinoNum(k) + ' 빼기', '➖', 'Minus ' + k]))
+  .concat([['★', '섞어서', '도전!', '🏆', 'Challenge']]);
+const CALC_CHARS = ['diana', 'hachu', 'aurora', 'baro', 'aza', 'chacha', 'lala', 'joa', 'bangeul', 'mideo', 'diana'];
+TRACKS.calc = { id: 'calc', label: '＋−', levels: CALC_LEVELS, chars: CALC_CHARS, base: CALC_LEVELS.length, lang: 'ko-KR', doneKey: 'doneCalc', gradKey: 'gradCalc', special: 'calc', boss: true };
+if (typeof TRACKS.gugu !== 'undefined') TRACKS.gugu.boss = true;

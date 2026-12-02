@@ -180,4 +180,5 @@
   }
 
   window.startGugu = startGugu; window.startGuguFree = startGuguFree;
+  (window.SPECIAL = window.SPECIAL || {}).gugu = startGugu; (window.SPECIAL_FREE = window.SPECIAL_FREE || {}).gugu = startGuguFree;
 })();
