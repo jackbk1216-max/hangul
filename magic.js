@@ -1,8 +1,9 @@
-// ===== 티니핑 마법 효과 모음 (티니핑 기본 테마에서만 켜져요) =====
+﻿// ===== 티니핑 마법 효과 모음 (티니핑 기본 테마에서만 켜져요) =====
 // 1) 화면 어디를 눌러도 반짝반짝 하트·별  2) 가끔 티니핑 친구가 하늘을 날아가요  3) 레벨 완료 때 번쩍 마법 빛
 const Magic = (function () {
-  if (typeof MAGIC === 'undefined' || !MAGIC) return {};
-  const EM = ['✨', '💖', '⭐', '🌸', '💜', '🦋', '🎀', '💎'];
+  if (typeof FLASHY === 'undefined' || !FLASHY) return {};
+  const TM = T.magic || {};
+  const EM = TM.emoji || ['✨', '💖', '⭐', '🌸', '💜', '🦋', '🎀', '💎'];
   // 1) 터치 반짝이 (캔버스 위에서 쓰는 동안은 제외해서 글씨 쓰기를 방해하지 않아요)
   document.addEventListener('pointerdown', e => {
     if (e.target && e.target.id === 'board') return;
@@ -15,7 +16,7 @@ const Magic = (function () {
     if (flying || (cur !== 'map' && cur !== 'start') || document.hidden || $('#modal').classList.contains('show')) return;
     const pool = (typeof CHAR_LIST !== 'undefined' ? CHAR_LIST : []).filter(o => o.id);
     if (!pool.length) return;
-    const ch = rnd(pool.filter(o => typeof charUnlocked !== 'function' || charUnlocked(o.id)).concat([DIANA, HACHU, AURORA]));
+    const ch = TM.flyers ? CHAR_BY_ID[rnd(TM.flyers)] || DIANA : rnd(pool.filter(o => typeof charUnlocked !== 'function' || charUnlocked(o.id)).concat([DIANA, HACHU, AURORA]));
     flying = true;
     const d = document.createElement('div'); d.className = 'flyer';
     const fromLeft = Math.random() < .5;
@@ -27,7 +28,7 @@ const Magic = (function () {
       for (let k = 0; k < 3; k++) fparts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 80, vy: -20 + Math.random() * 60, e: rnd(EM), s: 12 + Math.random() * 12, r: 0, vr: 2, l: .4 });
       if (++cnt > 80) clearInterval(iv);
     }, 110);
-    d.onclick = () => { Sound.play('pop'); confetti(24); Sound.speak(`${ch.name}${josa(ch.name, '이야', '야')}! 안녕!`, 1.4, .95); };
+    d.onclick = () => { Sound.play('pop'); confetti(24); Sound.speak(TM.hello ? `${ch.name}, ${TM.hello}` : `${ch.name}${josa(ch.name, '이야', '야')}! 안녕!`, 1.4, .95); };
     d.addEventListener('animationend', () => { clearInterval(iv); d.remove(); flying = false; });
     document.body.appendChild(d);
   }

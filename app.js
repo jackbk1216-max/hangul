@@ -1,4 +1,4 @@
-// ===== 티니핑 한글 쓰기 — 메인 로직 =====
+﻿// ===== 티니핑 한글 쓰기 — 메인 로직 =====
 const $ = s => document.querySelector(s);
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 // 테마 설정 T: 티니핑(기본) / 어벤져스 등. 다른 테마는 페이지에서 window.TT 로 덮어써요.
@@ -15,6 +15,7 @@ const T = Object.assign({
 }, window.TT || {});
 const KEY = T.key;
 // 화면 효과 설정 (테마가 덮어써요): 글자 색·빛, 힌트 색, 리펄서 링, 스캔 선, 콤보, 소리 이름 등
+const FLASHY = !T.fx || !!T.magic;
 const MAGIC = !T.fx;   // 티니핑 기본 테마만 반짝 마법 효과 (어벤져스는 자기 HUD 효과를 써요)
 const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' },
   MAGIC ? { glow: true, trail: true, rings: true, petal: ['✨', '💖', '⭐', '🌸', '💜', '🦋'], ring: '#ff9ad8', spark: ['#ff7ac8', '#ffd54f', '#7de3ff', '#ffffff', '#b388ff'] } : {}, T.fx || {});
@@ -624,7 +625,7 @@ function finishLevel() {
   const bonusHtml = bonus ? `<div class="bonus"><div class="bt">🎁 보너스 친구!</div>${Art.html(bonus, 0, 96)}<b>${bonus.name}</b></div>` : '';
 
   Sound.play('fanfare'); setTimeout(() => Sound.play('clap'), 500); confetti(perfect ? 120 : 70); if (perfect) setTimeout(() => confetti(70), 600);
-  if (MAGIC) { setTimeout(() => confetti(36, false), 900); if (window.Magic) Magic.flash(); }
+  if (FLASHY) { setTimeout(() => confetti(36, false), 900); if (window.Magic) Magic.flash(); }
   const rk = rnd(Object.keys(ROMI));
   const praiseTxt = Sound.voiceDur('romi_' + rk) ? ROMI[rk] : rnd(PRAISE);
   setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}${josa(ch.name, '이', '가')} 도감에 들어왔어요!${bonus ? ` 그리고 보너스 친구 ${bonus.name}도 왔어요!` : ''}`, 1.3, .9), rk), 700);
