@@ -278,7 +278,7 @@ HINT.length = 0; HINT.push('반짝이는 점에서 출발!', '화살표 방향�
 CHEER.length = 0; CHEER.push('괜찮아요, 슈트 재가동!', '조금만 더! 할 수 있어요!', '자비스가 도와줄게요!');
 const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v6 · 리펄서 이펙트',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v7 · 가벼운 이펙트',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -319,7 +319,7 @@ window.TT = {
 Sound.setSong('hero');
 document.addEventListener('DOMContentLoaded', () => {
   // 틀렸을 때 응원하는 영웅은 헐크
-  const lev = document.querySelector('#lev img'); if (lev) lev.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(heroSvg(CHAR_BY_ID.hulk));
+  const lev = document.querySelector('#lev img'); if (lev) lev.src = 'assets/hero/hulk_art.jpg';
   // 헬멧을 누르면 페이스 플레이트가 열려요
   const trio = document.getElementById('startTrio');
   if (trio) trio.addEventListener('click', e => {
