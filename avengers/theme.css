@@ -159,3 +159,6 @@
 .flyer.ltr .tail{right:80%;transform:scaleX(1)}.flyer.rtl .tail{left:80%;transform:scaleX(-1)}
 .theme-marvel .flyer.ltr .tail{background:linear-gradient(90deg,transparent,#4fd8ffcc,#fff)}
 .theme-marvel .levpic img{object-fit:cover;object-position:50% 22%;filter:saturate(.9) brightness(1.05)}
+.theme-marvel .fsay{background:#fff;color:#1d2c52}
+.theme-marvel .finfo{background:#eef5ffcc;color:#1d2c52}
+.theme-marvel .lovebar i{background:linear-gradient(90deg,#4fd8ff,#ffd54f)}

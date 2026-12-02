@@ -276,9 +276,39 @@ window.TT_DECOS = ['⚡', '🔧', '✨', '💥', '⭐'];   // 아이언맨이 �
 PRAISE.length = 0; PRAISE.push('미션 완료!', '리펄서 명중!', '슈트 가동 성공!', '아크 리액터 충전 완료!', '최고예요, 영웅!', '시스템 정상! 대단해요!');
 HINT.length = 0; HINT.push('반짝이는 점에서 출발!', '화살표 방향으로 발사!', '스캔 완료! 여기서 시작해요!', '천천히 쓱~');
 CHEER.length = 0; CHEER.push('괜찮아요, 슈트 재가동!', '조금만 더! 할 수 있어요!', '자비스가 도와줄게요!');
-const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
+// 영웅 설명 (도감 카드에 나와요)
+const HERO_DESC = {
+  diana: { intro: '천재 발명가 토니 스타크가 입는 빨강·금색 슈트 영웅이에요.', skill: '손바닥 리펄서 빔, 하늘 날기', fun: '가슴의 둥근 아크 리액터가 힘의 비밀이에요!' },
+  hachu: { intro: '방패를 든 용감한 영웅, 스티브 로저스예요.', skill: '던지는 방패, 튼튼한 몸', fun: '별이 그려진 방패는 부메랑처럼 돌아와요!' },
+  aurora: { intro: '천둥의 신, 아스가르드의 토르예요.', skill: '번개 만들기, 망치 묠니르', fun: '묠니르를 던지면 다시 손으로 날아와요!' },
+  hulk: { intro: '화가 나면 초록 거인으로 변하는 브루스 배너 박사예요.', skill: '엄청난 힘, 높이 뛰기', fun: '사실은 마음이 따뜻한 과학자래요!' },
+  widow: { intro: '조용하고 빠른 스파이 영웅, 나타샤예요.', skill: '격투 솜씨, 스파이 변장', fun: '팔목의 장치로 전기 충격을 쏴요!' },
+  hawk: { intro: '활의 달인 클린트 바튼이에요.', skill: '백발백중 활쏘기', fun: '화살 끝에 여러 가지 장치가 달려 있어요!' },
+  spidey: { intro: '이웃 마을을 지키는 친절한 영웅 피터 파커예요.', skill: '거미줄 발사, 벽 타기', fun: '위험을 미리 느끼는 “스파이더 센스”가 있어요!' },
+  panther: { intro: '와칸다 왕국의 왕, 티찰라예요.', skill: '튼튼한 슈트, 날쌘 몸놀림', fun: '와칸다의 비밀 금속 비브라늄을 써요!' },
+  strange: { intro: '마법사 닥터 스트레인지예요.', skill: '마법진, 시간 마법', fun: '망토가 스스로 움직여요!' },
+  marvel: { intro: '우주에서 온 강한 영웅 캐럴 댄버스예요.', skill: '에너지 빔, 우주 날기', fun: '우주를 휙휙 날아다녀요!' },
+  ant: { intro: '작아지고 커질 수 있는 스콧 랭이에요.', skill: '크기 바꾸기, 개미와 대화', fun: '개미들과 친구가 될 수 있어요!' },
+  wasp: { intro: '작아져서 날아다니는 호프 반 다인이에요.', skill: '날개로 날기, 작은 침 발사', fun: '아주 작아져도 힘은 그대로예요!' },
+  vision: { intro: '인공지능에서 태어난 영웅 비전이에요.', skill: '벽 통과하기, 이마의 빔', fun: '이마의 보석에서 빛이 나요!' },
+  wanda: { intro: '붉은 마법을 쓰는 완다 막시모프예요.', skill: '염력, 붉은 마법', fun: '물건을 둥둥 띄울 수 있어요!' },
+  falcon: { intro: '날개 슈트를 입고 나는 샘 윌슨이에요.', skill: '하늘 날기, 작은 드론 레드윙', fun: '새 모양 드론 친구와 함께 다녀요!' },
+  rhodey: { intro: '든든한 철갑 슈트의 짐 로드예요.', skill: '튼튼한 갑옷, 대포', fun: '아이언맨의 가장 오래된 친구예요!' },
+  bucky: { intro: '은빛 팔을 가진 버키 반즈예요.', skill: '튼튼한 금속 팔', fun: '캡틴 아메리카의 가장 오랜 친구예요!' },
+  fury: { intro: '영웅들을 모으는 대장 닉 퓨리예요.', skill: '작전 세우기', fun: '한쪽 눈에 안대를 하고 있어요!' },
+  starlord: { intro: '노래를 좋아하는 우주 모험가 피터 퀼이에요.', skill: '우주선 조종, 가슴 뛰는 음악', fun: '오래된 카세트 음악을 아주 아껴요!' },
+  groot: { intro: '“나는 그루트”만 말하는 나무 친구예요.', skill: '몸을 길게 키우기, 가지 팔', fun: '말은 하나뿐인데 모두 알아들어요!' },
+  rocket: { intro: '발명을 좋아하는 너구리 친구 로켓이에요.', skill: '무기 만들기, 기계 고치기', fun: '그루트와 단짝이에요!' },
+  gamora: { intro: '칼솜씨가 뛰어난 우주 전사 가모라예요.', skill: '칼 쓰기', fun: '가디언즈 팀의 용감한 멤버예요!' },
+  drax: { intro: '힘이 센 우주 전사 드랙스예요.', skill: '엄청난 힘, 두 개의 칼', fun: '농담을 진짜로 들어서 웃음이 터져요!' },
+  tony: { intro: '아이언맨 슈트를 만든 천재 발명가예요.', skill: '발명, 슈트 설계', fun: '친구 AI 자비스와 대화해요!' },
+  helmet: { intro: '아이언맨의 멋진 헬멧이에요.', skill: '눈에서 나오는 밝은 빛, 자비스 화면', fun: '헬멧 속 화면으로 모든 걸 볼 수 있어요!' },
+  shuri: { intro: '와칸다의 똑똑한 발명가 공주예요.', skill: '신기한 기계 만들기', fun: '와칸다 최고의 천재예요!' },
+  okoye: { intro: '와칸다 왕을 지키는 용감한 장군이에요.', skill: '창 쓰기', fun: '왕국을 지키는 최고의 전사예요!' },
+};
+const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v7 · 가벼운 이펙트',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v8 · 영웅 설명 카드',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -286,6 +316,7 @@ window.TT = {
     ring: '#7de3ff', rings: true, trail: true, combo: true, scan: true, spark: ['#7de3ff', '#ffd54f', '#ff6a5a', '#ffffff'],
     sfxOk: 'zap', sfxRound: 'powerup', sfxIntro: 'scan', confetti: ['⚡', '⭐', '🛡️', '💥', '🔨', '🤖', '✨'],
   },
+  desc: HERO_DESC, descOf: o => HERO_DESC[o.id] || HERO_DESC[descBase(o.id)] || null,
   magic: { emoji: ['⚡', '✨', '💥', '⭐', '🔹', '🛡️', '🔨'], flyers: ['diana', 'ironmk3', 'ironmk6', 'iron2', 'spidey', 'thlt', 'hulk', 'hachu'], hello: '출동!' },
   hud: { marks: ['MARK III', 'MARK V', 'MARK VII', 'MARK XLII', 'MARK LXXXV'], goal: 3, power: '아크 리액터' },
   roundIcons: ['⚡', '⚡', '🛡️'],
