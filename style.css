@@ -1,4 +1,4 @@
-:root{
+﻿:root{
   --p1:#c9a7ff; --p2:#ffb8e6; --p3:#8fd8ff; --ink:#5a2d91; --soft:#fff7fd; --gold:#ffd54f;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
@@ -191,14 +191,14 @@ body{background:linear-gradient(160deg,#e9d5ff 0%,#ffd6f1 45%,#c9ecff 100%);heig
 
 /* ===== v16: 티니핑 마법 효과 (어벤져스 테마는 제외) ===== */
 @keyframes float{from{transform:translate(0,105vh) rotate(0)}50%{transform:translate(calc(var(--dx,0px)*.5),45vh) rotate(180deg)}to{transform:translate(var(--dx,0px),-12vh) rotate(360deg)}}
-body:not(.theme-marvel){background:linear-gradient(160deg,#e9d5ff,#ffd6f1,#c9ecff,#ffe9f6,#d6f0ff,#e9d5ff);background-size:400% 400%;animation:bgshift 22s ease-in-out infinite}
+body:not(.theme-marvel){background:linear-gradient(160deg,#e9d5ff,#ffd6f1,#c9ecff,#ffe9f6,#d6f0ff)}
 @keyframes bgshift{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 body:not(.theme-marvel) #bg:before,body:not(.theme-marvel) #bg:after{content:"";position:absolute;inset:-20%;pointer-events:none}
-body:not(.theme-marvel) #bg:before{background:radial-gradient(circle at 15% 20%,#ffffffaa 0 6%,transparent 7%),radial-gradient(circle at 80% 30%,#fff9 0 4%,transparent 5%),radial-gradient(circle at 60% 75%,#ffffff88 0 8%,transparent 9%),radial-gradient(circle at 25% 80%,#ffd0f088 0 5%,transparent 6%),radial-gradient(circle at 90% 85%,#d0e8ff99 0 6%,transparent 7%);animation:bokeh 14s ease-in-out infinite alternate}
-body:not(.theme-marvel) #bg:after{background:conic-gradient(from 0deg at 50% 110%,transparent 0 10%,#ffffff33 12%,transparent 16%,transparent 30%,#ffffff2a 33%,transparent 37%,transparent 55%,#ffe0f833 58%,transparent 62%,transparent 80%,#ffffff2a 83%,transparent 87%);animation:rays 30s linear infinite;transform-origin:50% 110%}
+body:not(.theme-marvel) #bg:before{background:radial-gradient(circle at 15% 20%,#ffffffaa 0 6%,transparent 7%),radial-gradient(circle at 80% 30%,#fff9 0 4%,transparent 5%),radial-gradient(circle at 60% 75%,#ffffff88 0 8%,transparent 9%),radial-gradient(circle at 25% 80%,#ffd0f088 0 5%,transparent 6%),radial-gradient(circle at 90% 85%,#d0e8ff99 0 6%,transparent 7%);}
+body:not(.theme-marvel) #bg:after{background:conic-gradient(from 0deg at 50% 110%,transparent 0 10%,#ffffff33 12%,transparent 16%,transparent 30%,#ffffff2a 33%,transparent 37%,transparent 55%,#ffe0f833 58%,transparent 62%,transparent 80%,#ffffff2a 83%,transparent 87%)}
 @keyframes bokeh{from{transform:translate(-2%,2%) scale(1)}to{transform:translate(3%,-3%) scale(1.08)}}
 @keyframes rays{to{transform:rotate(360deg)}}
-body:not(.theme-marvel) #bg i{filter:drop-shadow(0 0 6px #fff9)}
+
 /* 제목: 반짝 흐르는 무지개 */
 body:not(.theme-marvel) .title .t2{background:linear-gradient(90deg,#ff6fc4,#ffb347,#9b6bff,#35b8ff,#ff6fc4);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:shimmer 5s linear infinite;position:relative;display:inline-block}
 @keyframes shimmer{to{background-position:300% 0}}
@@ -210,21 +210,21 @@ body:not(.theme-marvel) .bigbtn:after{content:"";position:absolute;top:0;bottom:
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
 /* 시작 화면 친구들 */
 .trio .mid{animation:bob 2.4s ease-in-out infinite}
-body:not(.theme-marvel) .trio .mid .pingbox{filter:drop-shadow(0 0 14px #ffe97a) drop-shadow(0 0 30px #ff9ae8aa)}
+body:not(.theme-marvel) .trio .mid .pingbox{filter:drop-shadow(0 0 14px #ffe97a)}
 body:not(.theme-marvel) .trio{position:relative}
 body:not(.theme-marvel) .trio:before{content:"✨  💖  ⭐  🌸  ✨";position:absolute;left:0;right:0;top:-10%;text-align:center;font-size:clamp(18px,4vw,34px);letter-spacing:.6em;animation:twinkle 2s ease-in-out infinite;pointer-events:none}
 /* 지도 */
 body:not(.theme-marvel) .mascot-s .pingbox{animation:bob 2.2s ease-in-out infinite}
-body:not(.theme-marvel) .sec{background:linear-gradient(90deg,#ff9ad8,#a888ff,#ff9ad8);background-size:200% 100%;animation:shimmer 8s linear infinite;box-shadow:0 3px 0 #c36fdc}
-body:not(.theme-marvel) .node:not(.lock){animation:nodeFloat 3.6s ease-in-out infinite}
-body:not(.theme-marvel) .node:nth-child(2n):not(.lock){animation-delay:-.9s}body:not(.theme-marvel) .node:nth-child(3n):not(.lock){animation-delay:-1.8s}
+body:not(.theme-marvel) .sec{background:linear-gradient(90deg,#ff9ad8,#a888ff);box-shadow:0 3px 0 #c36fdc}
+
+
 @keyframes nodeFloat{50%{transform:translateY(-4px)}}
 body:not(.theme-marvel) .node.done{box-shadow:0 6px 0 #e3b24f,0 0 20px #ffd54faa}
 body:not(.theme-marvel) .node.next{animation:pulse 1.2s infinite;outline:none;box-shadow:0 6px 0 #cfa8f5,0 0 0 5px #fff,0 0 0 9px #ff7ac8,0 0 28px 8px #ff9ad8cc}
 body:not(.theme-marvel) .node.next:after{content:"✨";position:absolute;right:-4px;top:-8px;font-size:clamp(18px,4vw,30px);animation:twinkle 1.2s ease-in-out infinite}
 .node:not(.lock):active{transform:scale(.94)}
 /* 팝업·카드 */
-body:not(.theme-marvel) .card{border:5px solid transparent;background:linear-gradient(180deg,#fff,#fff0fb) padding-box,linear-gradient(135deg,#ff9ad8,#ffd54f,#8fd8ff,#c06bff,#ff9ad8) border-box;background-size:auto,300% 300%;animation:borderflow 6s linear infinite}
+body:not(.theme-marvel) .card{border:5px solid transparent;background:linear-gradient(180deg,#fff,#fff0fb) padding-box,linear-gradient(135deg,#ff9ad8,#ffd54f,#8fd8ff,#c06bff,#ff9ad8) border-box;}
 @keyframes borderflow{to{background-position:0 0,300% 300%}}
 .halo{position:relative;display:inline-block;padding:6px}
 body:not(.theme-marvel) .halo:before{content:"";position:absolute;inset:-34%;z-index:0;background:conic-gradient(from 0deg,#ffd54f55,#ff9ad855,#8fd8ff55,#c06bff55,#ffd54f55);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:rays 5s linear infinite}
@@ -232,11 +232,11 @@ body:not(.theme-marvel) .halo:before{content:"";position:absolute;inset:-34%;z-i
 .magicflash{position:fixed;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fffbe8,#ffd6f1aa 40%,transparent 70%);animation:flashout 1.2s ease-out forwards}
 @keyframes flashout{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 /* 쓰기판: 분홍 빛이 숨쉬어요 */
-body:not(.theme-marvel) #board{animation:boardglow 3.4s ease-in-out infinite}
+body:not(.theme-marvel) #board{box-shadow:0 10px 0 #d9bdf5,0 0 30px 4px #ff9ad866,0 18px 30px #9a4bd644}
 @keyframes boardglow{50%{box-shadow:0 10px 0 #d9bdf5,0 0 34px 6px #ff9ad877,0 18px 30px #9a4bd644}}
 /* 도감 */
-body:not(.theme-marvel) .dcard:not(.lock){animation:nodeFloat 4s ease-in-out infinite}
-body:not(.theme-marvel) .dcard:not(.lock):nth-child(2n){animation-delay:-1.3s}
+
+
 body:not(.theme-marvel) .dcard:not(.lock):hover .pingbox{animation:bump .6s}
 /* 하늘을 나는 친구 */
 .flyer{position:fixed;z-index:30;width:var(--w,100px);pointer-events:auto;cursor:pointer}

@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v16 · 마법 반짝 + 숫자100 · 구구단',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v17 · 가벼운 마법 반짝',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -72,7 +72,7 @@ function closeModal() { $('#modal').classList.remove('show'); }
 (function bg() {
   const em = T.bgEmoji || ['✨', '💖', '⭐', '💎', '🎀', '🌸', '🦋', '💜', '🌈', '👑', '🪄', '🫧'];
   const el = $('#bg');
-  for (let i = 0; i < (MAGIC ? 28 : 18); i++) {
+  for (let i = 0; i < (MAGIC ? 14 : 12); i++) {
     const s = document.createElement('i');
     s.style.setProperty('--dx', ((Math.random() - .5) * 18) + 'vw');
     s.textContent = rnd(em);
@@ -625,7 +625,7 @@ function finishLevel() {
   const bonusHtml = bonus ? `<div class="bonus"><div class="bt">🎁 보너스 친구!</div>${Art.html(bonus, 0, 96)}<b>${bonus.name}</b></div>` : '';
 
   Sound.play('fanfare'); setTimeout(() => Sound.play('clap'), 500); confetti(perfect ? 120 : 70); if (perfect) setTimeout(() => confetti(70), 600);
-  if (FLASHY) { setTimeout(() => confetti(36, false), 900); if (window.Magic) Magic.flash(); }
+  if (FLASHY) { setTimeout(() => confetti(18, false), 900); if (window.Magic) Magic.flash(); }
   const rk = rnd(Object.keys(ROMI));
   const praiseTxt = Sound.voiceDur('romi_' + rk) ? ROMI[rk] : rnd(PRAISE);
   setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}${josa(ch.name, '이', '가')} 도감에 들어왔어요!${bonus ? ` 그리고 보너스 친구 ${bonus.name}도 왔어요!` : ''}`, 1.3, .9), rk), 700);

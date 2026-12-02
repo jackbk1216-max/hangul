@@ -7,7 +7,7 @@ const Magic = (function () {
   // 1) 터치 반짝이 (캔버스 위에서 쓰는 동안은 제외해서 글씨 쓰기를 방해하지 않아요)
   document.addEventListener('pointerdown', e => {
     if (e.target && e.target.id === 'board') return;
-    for (let i = 0; i < 7; i++) fparts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 320, e: rnd(EM), s: 14 + Math.random() * 14, r: Math.random() * 6, vr: (Math.random() - .5) * 8, l: .55 });
+    for (let i = 0; i < 4; i++) fparts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 320, e: rnd(EM), s: 14 + Math.random() * 14, r: Math.random() * 6, vr: (Math.random() - .5) * 8, l: .55 });
   }, { passive: true });
 
   // 2) 하늘을 나는 티니핑: 시작·지도 화면에서 20~35초마다 한 번
@@ -25,9 +25,9 @@ const Magic = (function () {
     d.innerHTML = `<div class="flybody">${Art.html(ch, 0, 110)}</div><i class="tail"></i>`;
     let cnt = 0, iv = setInterval(() => { // 지나간 자리에 반짝이 떨어뜨리기
       const r = d.getBoundingClientRect(); if (!r.width) return;
-      for (let k = 0; k < 3; k++) fparts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 80, vy: -20 + Math.random() * 60, e: rnd(EM), s: 12 + Math.random() * 12, r: 0, vr: 2, l: .4 });
-      if (++cnt > 80) clearInterval(iv);
-    }, 110);
+      for (let k = 0; k < 1; k++) fparts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 80, vy: -20 + Math.random() * 60, e: rnd(EM), s: 12 + Math.random() * 12, r: 0, vr: 2, l: .4 });
+      if (++cnt > 34) clearInterval(iv);
+    }, 260);
     d.onclick = () => { Sound.play('pop'); confetti(24); Sound.speak(TM.hello ? `${ch.name}, ${TM.hello}` : `${ch.name}${josa(ch.name, '이야', '야')}! 안녕!`, 1.4, .95); };
     d.addEventListener('animationend', () => { clearInterval(iv); d.remove(); flying = false; });
     document.body.appendChild(d);
