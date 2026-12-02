@@ -1,4 +1,4 @@
-// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
+﻿// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
 // 이 파일은 data.js / data2.js / audio.js / art.js 다음, app.js 앞에서 실행돼요.
 // 그림은 아래 heroSvg()가 그려요. 공식 이미지를 쓰고 싶으면 영웅 객체에 img:'파일경로' 를 넣으면 돼요.
 
@@ -278,14 +278,15 @@ HINT.length = 0; HINT.push('반짝이는 점에서 출발!', '화살표 방향�
 CHEER.length = 0; CHEER.push('괜찮아요, 슈트 재가동!', '조금만 더! 할 수 있어요!', '자비스가 도와줄게요!');
 const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v5 · 숫자100 · 구구단',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v6 · 리펄서 이펙트',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
-    ink: ['#4fd8ff', '#ffd54f', '#ff6a5a', '#7bffb0', '#c9a7ff'], glow: true, hint: '#ffd54f', hintText: '#1b1b1b', guide: '#5d86be', cross: '#2d4c7c',
+    petal: ['⚡', '✨', '💥', '⭐', '🔹'], ink: ['#4fd8ff', '#ffd54f', '#ff6a5a', '#7bffb0', '#c9a7ff'], glow: true, hint: '#ffd54f', hintText: '#1b1b1b', guide: '#5d86be', cross: '#2d4c7c',
     ring: '#7de3ff', rings: true, trail: true, combo: true, scan: true, spark: ['#7de3ff', '#ffd54f', '#ff6a5a', '#ffffff'],
     sfxOk: 'zap', sfxRound: 'powerup', sfxIntro: 'scan', confetti: ['⚡', '⭐', '🛡️', '💥', '🔨', '🤖', '✨'],
   },
+  magic: { emoji: ['⚡', '✨', '💥', '⭐', '🔹', '🛡️', '🔨'], flyers: ['diana', 'ironmk3', 'ironmk6', 'iron2', 'spidey', 'thlt', 'hulk', 'hachu'], hello: '출동!' },
   hud: { marks: ['MARK III', 'MARK V', 'MARK VII', 'MARK XLII', 'MARK LXXXV'], goal: 3, power: '아크 리액터' },
   roundIcons: ['⚡', '⚡', '🛡️'],
   hi: () => `자비스: 시스템 가동! 아이언맨 슈트와 함께 글자 훈련을 시작합니다!`,
