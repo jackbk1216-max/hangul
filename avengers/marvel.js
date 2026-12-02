@@ -265,6 +265,27 @@ const mixChars = (n, off) => {
 };
 TRACKS.ko.chars = mixChars(31, 0); TRACKS.en.chars = mixChars(26, 10); TRACKS.num.chars = mixChars(20, 18);
 TRACKS.n100.chars = mixChars(100, 5); TRACKS.gugu.chars = mixChars(9, 7);
+// ===== 단어 공부: 자음별 아주 쉬운 단어 (그림 이모지와 함께) =====
+const WORDS = {
+  'ㄱ': [['가방', '🎒'], ['고기', '🥩'], ['구름', '☁️'], ['고래', '🐳'], ['거미', '🕷️']],
+  'ㄴ': [['나비', '🦋'], ['나무', '🌳'], ['노래', '🎵'], ['눈', '❄️'], ['낙타', '🐫']],
+  'ㄷ': [['다리', '🌉'], ['달', '🌙'], ['닭', '🐔'], ['당근', '🥕'], ['도넛', '🍩']],
+  'ㄹ': [['라면', '🍜'], ['로봇', '🤖'], ['라디오', '📻'], ['리본', '🎀'], ['레몬', '🍋']],
+  'ㅁ': [['모자', '🎩'], ['물', '💧'], ['말', '🐴'], ['망치', '🔨'], ['무지개', '🌈']],
+  'ㅂ': [['바나나', '🍌'], ['별', '⭐'], ['배', '🍐'], ['방패', '🛡️'], ['번개', '⚡']],
+  'ㅅ': [['사과', '🍎'], ['소', '🐮'], ['수박', '🍉'], ['사자', '🦁'], ['새', '🐦']],
+  'ㅇ': [['우유', '🥛'], ['오리', '🦆'], ['아기', '👶'], ['안경', '👓'], ['우주', '🌌']],
+  'ㅈ': [['자동차', '🚗'], ['지구', '🌍'], ['주스', '🧃'], ['자전거', '🚲'], ['집', '🏠']],
+  'ㅊ': [['치마', '👗'], ['책', '📖'], ['치즈', '🧀'], ['초', '🕯️'], ['치타', '🐆']],
+  'ㅋ': [['코', '👃'], ['쿠키', '🍪'], ['키위', '🥝'], ['케이크', '🍰'], ['코끼리', '🐘']],
+  'ㅌ': [['토끼', '🐰'], ['택시', '🚕'], ['토르', '🌩️'], ['토마토', '🍅'], ['트럭', '🚚']],
+  'ㅍ': [['포도', '🍇'], ['피자', '🍕'], ['풍선', '🎈'], ['피아노', '🎹'], ['펭귄', '🐧']],
+  'ㅎ': [['하늘', '🌤️'], ['호랑이', '🐯'], ['해', '☀️'], ['하마', '🦛'], ['헐크', '💚']],
+};
+// 코스 구성: 더하기·빼기는 티니핑 전용 → 빼고, 단어 공부를 넣어요
+delete TRACKS.calc;
+const WORD_LEVELS = Object.keys(WORDS).map(c => { const l = TRACKS.ko.levels.find(x => x[0] === c); return [c, l ? l[1] : c, WORDS[c].map(w => w[0]).join(' · '), WORDS[c][0][1], 'Words']; }).concat([['★', '섞어서', '도전!', '🏆', 'Challenge']]);
+TRACKS.word = { id: 'word', label: '단어', levels: WORD_LEVELS, chars: mixChars(WORD_LEVELS.length, 3), base: WORD_LEVELS.length, lang: 'ko-KR', doneKey: 'doneWord', gradKey: 'gradWord', special: 'word', boss: true };
 
 // 시즌 친구 / 영화 친구는 없어요
 const EXTRA = [], EXTRA_SEASONS = [];
@@ -308,7 +329,7 @@ const HERO_DESC = {
 };
 const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v8 · 영웅 설명 카드',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v9 · 단어 공부',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
