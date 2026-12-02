@@ -40,5 +40,10 @@ const Magic = (function () {
     const f = document.createElement('div'); f.className = 'magicflash';
     document.body.appendChild(f); setTimeout(() => f.remove(), 1400);
   }
-  return { flash, fly };
+  // 4) 글자를 다 쓰면 그 글자의 그림(🐱 등)이 팡! 하고 커졌다 날아가요
+  function pop(em) {
+    const d = document.createElement('div'); d.className = 'emopop'; d.textContent = em;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1700);
+  }
+  return { flash, fly, pop };
 })();
