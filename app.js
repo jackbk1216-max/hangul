@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v15 · 시즌 친구 100명+',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v16 · 마법 반짝 + 숫자100 · 구구단',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -15,7 +15,9 @@ const T = Object.assign({
 }, window.TT || {});
 const KEY = T.key;
 // 화면 효과 설정 (테마가 덮어써요): 글자 색·빛, 힌트 색, 리펄서 링, 스캔 선, 콤보, 소리 이름 등
-const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' }, T.fx || {});
+const MAGIC = !T.fx;   // 티니핑 기본 테마만 반짝 마법 효과 (어벤져스는 자기 HUD 효과를 써요)
+const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' },
+  MAGIC ? { glow: true, trail: true, rings: true, petal: ['✨', '💖', '⭐', '🌸', '💜', '🦋'], ring: '#ff9ad8', spark: ['#ff7ac8', '#ffd54f', '#7de3ff', '#ffffff', '#b388ff'] } : {}, T.fx || {});
 
 // ---------- 저장 ----------
 let save = { done: {}, doneEn: {}, doneNum: {}, doneN100: {}, doneGugu: {}, grad: false, gradEn: false, gradNum: false, gradN100: false, gradGugu: false, gugu: { best: {}, wrong: {} }, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
@@ -67,10 +69,11 @@ function closeModal() { $('#modal').classList.remove('show'); }
 
 // 배경 반짝이
 (function bg() {
-  const em = T.bgEmoji || ['✨', '💖', '⭐', '💎', '🎀', '🌸', '🦋', '💜'];
+  const em = T.bgEmoji || ['✨', '💖', '⭐', '💎', '🎀', '🌸', '🦋', '💜', '🌈', '👑', '🪄', '🫧'];
   const el = $('#bg');
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < (MAGIC ? 28 : 18); i++) {
     const s = document.createElement('i');
+    s.style.setProperty('--dx', ((Math.random() - .5) * 18) + 'vw');
     s.textContent = rnd(em);
     s.style.left = Math.random() * 100 + 'vw';
     s.style.fontSize = (16 + Math.random() * 26) + 'px';
@@ -403,7 +406,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!P || e.pointerId !== P.pid) return; e.preventDefault();
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-  for (const ev of (evs.length ? evs : [e])) { const p = ptr(ev); const l = P.cur[P.cur.length - 1]; if (dist(p, l) > 0.8) { P.cur.push(p); if (FX.trail && Math.random() < .55) P.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 24, vy: (Math.random() - .5) * 24 - 6, l: .8, c: rnd(FX.spark || ['#fff']), r: .8 + Math.random() * 1.4 }); } }
+  for (const ev of (evs.length ? evs : [e])) { const p = ptr(ev); const l = P.cur[P.cur.length - 1]; if (dist(p, l) > 0.8) { P.cur.push(p); if (FX.trail && Math.random() < .55) P.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 24, vy: (Math.random() - .5) * 24 - 6, l: .8, c: rnd(FX.spark || ['#fff']), r: .8 + Math.random() * 1.4 }); if (FX.petal && Math.random() < .12) P.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 18, vy: -8 - Math.random() * 10, l: 1.1, e: rnd(FX.petal), r: 4 + Math.random() * 3 }); } }
 });
 function endStroke(e) {
   if (!P || e.pointerId !== P.pid) return;
@@ -572,7 +575,10 @@ function frame(ts) {
   for (let i = P.parts.length - 1; i >= 0; i--) {
     const p = P.parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt; p.l -= dt * 1.4;
     if (p.l <= 0) { P.parts.splice(i, 1); continue; }
-    cx.globalAlpha = p.l; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r * p.l + .4, 0, 7); cx.fill(); cx.globalAlpha = 1;
+    cx.globalAlpha = Math.min(1, p.l);
+    if (p.e) { cx.font = (p.r * 1.6) + 'px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(p.e, p.x, p.y); }
+    else { cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r * p.l + .4, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1;
   }
 }
 requestAnimationFrame(frame);
@@ -618,6 +624,7 @@ function finishLevel() {
   const bonusHtml = bonus ? `<div class="bonus"><div class="bt">🎁 보너스 친구!</div>${Art.html(bonus, 0, 96)}<b>${bonus.name}</b></div>` : '';
 
   Sound.play('fanfare'); setTimeout(() => Sound.play('clap'), 500); confetti(perfect ? 120 : 70); if (perfect) setTimeout(() => confetti(70), 600);
+  if (MAGIC) { setTimeout(() => confetti(36, false), 900); if (window.Magic) Magic.flash(); }
   const rk = rnd(Object.keys(ROMI));
   const praiseTxt = Sound.voiceDur('romi_' + rk) ? ROMI[rk] : rnd(PRAISE);
   setTimeout(() => praise(() => Sound.speak(`${L[1]}${josa(L[1], '을', '를')} 다 썼어요! ${ch.name}${josa(ch.name, '이', '가')} 도감에 들어왔어요!${bonus ? ` 그리고 보너스 친구 ${bonus.name}도 왔어요!` : ''}`, 1.3, .9), rk), 700);
@@ -626,7 +633,7 @@ function finishLevel() {
     openModal(`
       <h1>${praiseTxt}</h1>
       <div class="starrow"><span style="animation-delay:.1s">⭐</span><span style="animation-delay:.35s">⭐</span><span style="animation-delay:.6s">⭐</span>${perfect ? '<span style="animation-delay:.85s">💎</span>' : ''}</div>
-      ${Art.html(ch, 0, 170)}
+      <div class="halo">${Art.html(ch, 0, 170)}</div>
       <p><b>${ch.name}</b>${josa(ch.name, '이', '가')} 도감에 들어왔어요! 📖</p>
       ${bonusHtml}
       ${dress}
