@@ -1,4 +1,4 @@
-﻿// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
+// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
 // 이 파일은 data.js / data2.js / audio.js / art.js 다음, app.js 앞에서 실행돼요.
 // 그림은 아래 heroSvg()가 그려요. 공식 이미지를 쓰고 싶으면 영웅 객체에 img:'파일경로' 를 넣으면 돼요.
 
@@ -242,7 +242,6 @@ const NUM20 = [
 ];
 Object.assign(NUM_KO, { '10': '열', '11': '열하나', '12': '열둘', '13': '열셋', '14': '열넷', '15': '열다섯', '16': '열여섯', '17': '열일곱', '18': '열여덟', '19': '열아홉', '20': '스물' });
 for (let n = 10; n <= 20; n++) { const a = String(n)[0], b = String(n)[1]; S[String(n)] = [...tf(S[a], .46, .86, 2, 7), ...tf(S[b], .46, .86, 52, 7)]; }
-TRACKS.num = Object.assign({}, TRACKS.num, { levels: NUM20, base: NUM20.length, chars: ['diana', 'hachu', 'aurora', 'hulk', 'starlord', 'diana', 'groot', 'rocket', 'hachu', 'aurora', 'widow', 'hawk', 'diana', 'spidey', 'panther', 'hachu', 'strange', 'aurora', 'marvel', 'diana'] });
 
 // 레벨 친구 배치: 5총사(아이언맨이 제일 많이)가 2/3, 나머지 영웅은 세 코스에 걸쳐 빠짐없이 나와요
 // 5총사 칸(I=아이언맨, S=스파이더맨, C=캡틴, T=토르, H=헐크)은 슈트·포스터 모음 카드를 돌아가며 보여줘요
@@ -263,7 +262,7 @@ const mixChars = (n, off) => {
   }
   return out;
 };
-TRACKS.ko.chars = mixChars(31, 0); TRACKS.en.chars = mixChars(26, 10); TRACKS.num.chars = mixChars(20, 18);
+TRACKS.ko.chars = mixChars(31, 0); TRACKS.en.chars = mixChars(26, 10);
 TRACKS.n100.chars = mixChars(100, 5); TRACKS.gugu.chars = mixChars(9, 7);
 // ===== 단어 공부: 자음별 아주 쉬운 단어 (그림 이모지와 함께) =====
 const WORDS = {
@@ -329,7 +328,7 @@ const HERO_DESC = {
 };
 const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v9 · 단어 공부',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v10 · 정자체·잔잔한 음악',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -350,7 +349,7 @@ window.TT = {
     { id: 'twenty', icon: '🏆', name: '20글자', test: () => doneCount() >= 20 },
     { id: 'perfect', icon: '💎', name: '완벽 5번', test: () => countPerfect() >= 5 },
     { id: 'quiz', icon: '🎯', name: '퀴즈 만점', test: () => (save.quizPerfect || 0) >= 1 },
-    { id: 'all3', icon: '🌐', name: '3코스 도전', test: () => [save.done, save.doneEn, save.doneNum].every(o => Object.keys(o).length >= 1) },
+    { id: 'all3', icon: '🌐', name: '3코스 도전', test: () => [save.done, save.doneEn, save.doneN100].every(o => Object.keys(o).length >= 1) },
     { id: 'mission', icon: '🛡️', name: '미션 완수', test: () => (save.missions || 0) >= 1 },
     { id: 'friends', icon: '🤝', name: '영웅 10명', test: () => CHAR_LIST.filter(o => charUnlocked(o.id)).length >= 10 },
   ],
