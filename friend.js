@@ -5,7 +5,7 @@
   const LEVELS = [[0, '처음 만났어요 👋'], [5, '친구가 됐어요 😊'], [15, '단짝 친구! 💕'], [30, '영원한 친구 💖']];
   const loveOf = id => (save.love && save.love[id]) || 0;
   const levelOf = n => { let k = 0; LEVELS.forEach((l, i) => { if (n >= l[0]) k = i; }); return k; };
-  const trackName = t => t.id === 'ko' ? '한글' : t.id === 'en' ? 'ABC' : t.id === 'num' ? '숫자' : t.id === 'n100' ? '숫자 100' : '구구단';
+  const trackName = t => t.id === 'ko' ? '한글' : t.id === 'en' ? 'ABC' : t.id === 'n100' ? '숫자' : '구구단';
   function met(id) { // 어느 코스의 어떤 글자에서 만났는지
     for (const t of Object.values(TRACKS)) { const i = t.chars.indexOf(id); if (i >= 0 && save[t.doneKey] && save[t.doneKey][i]) return `${trackName(t)} “${t.levels[i][0]}”`; }
     return '';

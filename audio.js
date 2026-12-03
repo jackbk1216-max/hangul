@@ -110,12 +110,77 @@ const Sound = (() => {
       'D5 F5 A5 D6 . A5 F5 .', 'A#5 . D6 . F6 . D6 .', 'G5 A#5 D6 . G6 . F6 D6', 'E6 . C#6 . A5 . . .',
     ].map(l => l.split(' ').map(x => x === '.' ? null : x)),
   };
-  let SONG = TINI;
-  function setSong(name) { SONG = name === 'hero' ? HERO : TINI; step = 0; }
+  // ---- 잔잔한 곡들: 코드(화음) 진행은 정해져 있고, 멜로디는 매번 조금씩 달라져서 지루하지 않아요 ----
+  // c: [낮은 음, 화음 3~4개], sc: 멜로디에 쓰는 음계, ar: 아르페지오가 울리는 칸(8분음표 8칸)
+  const CALM_T = [
+    { n: 'lullaby', bpm: 62, lead: 'bell', ar: [0, 3, 5], pad: 'sine', mp: .4,
+      c: [['C3', 'E4', 'G4', 'C5'], ['A2', 'E4', 'A4', 'C5'], ['F2', 'C4', 'F4', 'A4'], ['G2', 'D4', 'G4', 'B4']], sc: ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'] },
+    { n: 'dream', bpm: 54, lead: 'harp', ar: [0, 2, 4, 6], pad: 'triangle', mp: .32,
+      c: [['G2', 'D4', 'G4', 'B4'], ['E2', 'B3', 'E4', 'G4'], ['C3', 'G3', 'C4', 'E4'], ['D3', 'A3', 'D4', 'F#4']].map(x => x.map(n => n.replace('F#4', 'F#4'))), sc: ['G4', 'A4', 'B4', 'D5', 'E5', 'G5', 'A5', 'B5'] },
+    { n: 'garden', bpm: 70, lead: 'kalimba', ar: [0, 2, 3, 5, 6], pad: 'sine', mp: .45,
+      c: [['F2', 'C4', 'F4', 'A4'], ['D3', 'A3', 'D4', 'F4'], ['A#2', 'F4', 'A#4', 'D5'], ['C3', 'G3', 'C4', 'E4']], sc: ['F4', 'G4', 'A4', 'C5', 'D5', 'F5', 'G5', 'A5'] },
+    { n: 'moon', bpm: 58, lead: 'bell', ar: [0, 4], pad: 'triangle', mp: .3,
+      c: [['A2', 'E4', 'A4', 'C5'], ['F2', 'C4', 'F4', 'A4'], ['C3', 'G4', 'C5', 'E5'], ['G2', 'D4', 'G4', 'B4']], sc: ['A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'] },
+    { n: 'cloud', bpm: 66, lead: 'harp', ar: [0, 1, 3, 4, 6], pad: 'sine', mp: .4,
+      c: [['D3', 'A3', 'D4', 'F#4'], ['B2', 'F#4', 'B4', 'D5'], ['G2', 'D4', 'G4', 'B4'], ['A2', 'E4', 'A4', 'C#5']], sc: ['D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6'] },
+  ];
+  const CALM_H = [ // 아이언맨 모드: 차분한 자비스 느낌 (낮은 화음 + 맑은 신호음)
+    { n: 'jarvis', bpm: 60, lead: 'tech', ar: [0, 2, 4, 6], pad: 'triangle', mp: .3,
+      c: [['D3', 'A3', 'D4', 'F4'], ['A#2', 'F3', 'A#3', 'D4'], ['F2', 'C4', 'F4', 'A4'], ['C3', 'G3', 'C4', 'E4']], sc: ['D5', 'F5', 'G5', 'A5', 'C6', 'D6'] },
+    { n: 'arc', bpm: 68, lead: 'bell', ar: [0, 3, 6], pad: 'sine', mp: .35,
+      c: [['A2', 'E4', 'A4', 'C5'], ['G2', 'D4', 'G4', 'A#4'], ['F2', 'C4', 'F4', 'A4'], ['E2', 'B3', 'E4', 'G#4']], sc: ['A4', 'C5', 'D5', 'E5', 'G5', 'A5'] },
+    { n: 'stark', bpm: 56, lead: 'tech', ar: [0, 4], pad: 'triangle', mp: .28,
+      c: [['G2', 'D4', 'G4', 'A#4'], ['D#3', 'A#3', 'D#4', 'G4'], ['A#2', 'F4', 'A#4', 'D5'], ['F2', 'C4', 'F4', 'G#4']], sc: ['G4', 'A#4', 'C5', 'D5', 'F5', 'G5'] },
+    { n: 'tower', bpm: 64, lead: 'harp', ar: [0, 2, 3, 5], pad: 'sine', mp: .36,
+      c: [['E3', 'B3', 'E4', 'G4'], ['C3', 'G3', 'C4', 'E4'], ['D3', 'A3', 'D4', 'F#4'], ['B2', 'F#4', 'B4', 'D5']], sc: ['E5', 'G5', 'A5', 'B5', 'D6', 'E6'] },
+  ];
+  CALM_T.concat(CALM_H).forEach(s => { s.calm = true; s.loopBars = 16; });
+  TINI.loopBars = 16; HERO.loopBars = 16;
+  let SONG = CALM_T[0], theme = 'tini', lastN = '', mi = 3;
+  function pickSong() {
+    const list = theme === 'hero' ? CALM_H : CALM_T;
+    let s; // 가끔(8번에 1번)만 신나는 원래 곡이 나와요
+    if (Math.random() < 0.12) s = theme === 'hero' ? HERO : TINI;
+    else { do { s = list[Math.floor(Math.random() * list.length)]; } while ((s.n === lastN) && list.length > 1); }
+    lastN = s.n || ''; SONG = s; step = 0; mi = 3;
+  }
+  function setSong(name) { theme = name === 'hero' ? 'hero' : 'tini'; pickSong(); }
+
+  function pad(f, t, dur, vol, type) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bgmG); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function lead(kind, f, t, vol) {
+    if (kind === 'bell') bell(f, t, 1.4, vol * 1.4, bgmG);
+    else if (kind === 'harp') { tone(f, t, 1.2, 'triangle', vol * 0.9, bgmG); tone(f * 2, t, 0.5, 'sine', vol * 0.25, bgmG); }
+    else if (kind === 'kalimba') { tone(f, t, 0.8, 'sine', vol * 1.1, bgmG); tone(f * 4.1, t, 0.1, 'sine', vol * 0.25, bgmG); }
+    else { tone(f, t, 1.0, 'sine', vol * 0.8, bgmG); tone(f * 2, t + 0.02, 0.6, 'triangle', vol * 0.18, bgmG); } // tech
+  }
+  function scheduleCalm(STEP) {
+    const bar = Math.floor(step / 8) % 4, s = step % 8, S2 = SONG, ch = S2.c[bar];
+    if (s === 0) {
+      const d = STEP * 8 * 1.05;
+      pad(nf(ch[0]), nextTime, d, 0.2, 'sine');
+      for (let k = 1; k < ch.length - 1; k++) pad(nf(ch[k]), nextTime, d, 0.045, S2.pad);
+    }
+    if (S2.ar.includes(s)) { const k = 1 + ((step >> 1) + s) % (ch.length - 1); lead(S2.lead, nf(ch[k]) * (k < 2 ? 2 : 1), nextTime, 0.1); }
+    // 멜로디: 음계 위를 조금씩 오르내리며 가끔 쉬어가요
+    const rest = (Math.floor(step / 8) % 8) >= 6 && Math.random() < 0.6;
+    if (s % 2 === 0 && !rest && Math.random() < S2.mp) {
+      mi = Math.max(0, Math.min(S2.sc.length - 1, mi + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
+      lead(S2.lead === 'harp' ? 'bell' : S2.lead, nf(S2.sc[mi]), nextTime, 0.18);
+    }
+    if (s === 6 && bar === 3 && Math.random() < 0.4) bell(nf(S2.sc[S2.sc.length - 1]) * 2, nextTime, 1.2, 0.06, bgmG); // 반짝
+    nextTime += STEP; step++;
+  }
 
   function schedule() {
-    const STEP = 60 / SONG.bpm / 2;
     while (nextTime < ctx.currentTime + 0.35) {
+      if (step % 8 === 0 && step / 8 >= SONG.loopBars) pickSong();
+      const STEP = 60 / SONG.bpm / 2;
+      if (SONG.calm) { scheduleCalm(STEP); continue; }
       if (SONG.lead === 'brass') { scheduleHero(STEP); continue; }
       const bar = Math.floor(step / 8) % 16, s = step % 8, chord = TRI[PROG[bar]];
       const m = MEL[bar][s];
@@ -128,8 +193,7 @@ const Sound = (() => {
       if (s === 0 && bar % 4 === 0) for (let k = 0; k < 4; k++) bell(nf(['C7', 'E7', 'G7', 'C7'][k]) * (k === 3 ? 2 : 1), nextTime + k * STEP * 0.5, 0.25, 0.08, bgmG); // 반짝이
       nextTime += STEP; step++;
     }
-  }
-  // 영웅 곡 한 박자: 금관 느낌 멜로디 + 행진 베이스 + 큰북
+  }  // 영웅 곡 한 박자: 금관 느낌 멜로디 + 행진 베이스 + 큰북
   function scheduleHero(STEP) {
     const bar = Math.floor(step / 8) % SONG.bars, s = step % 8, chord = SONG.tri[SONG.prog[bar]], m = SONG.mel[bar][s];
     if (m) { const f = nf(m); tone(f, nextTime, 0.34, 'sawtooth', 0.15, bgmG); tone(f * 1.003, nextTime, 0.34, 'square', 0.05, bgmG); bell(f * 2, nextTime, 0.3, 0.06, bgmG); }
@@ -143,7 +207,7 @@ const Sound = (() => {
   }
   function startSynth() {
     if (bgmPlaying || !ensure()) return;
-    bgmPlaying = true; step = 0; nextTime = ctx.currentTime + 0.1;
+    bgmPlaying = true; pickSong(); nextTime = ctx.currentTime + 0.1;
     bgmTimer = setInterval(schedule, 120);
   }
   function stopSynth() { bgmPlaying = false; clearInterval(bgmTimer); }

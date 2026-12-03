@@ -118,7 +118,8 @@ const N100_CHARS = Array.from({ length: 100 }, (_, i) => i % 3 === 0 ? N100_POOL
 // ===== 새 코스 2: 구구단 (2단~9단 + 섞어서 도전) =====
 const GUGU_LEVELS = [2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), n + '단', sinoNum(n) + '단', '✖️', n + ' times table']).concat([['★', '섞어서', '도전!', '🏆', 'Challenge']]);
 const GUGU_CHARS = ['diana', 'hachu', 'aurora', 'baro', 'aza', 'chacha', 'lala', 'sasha', 'joa'];
-TRACKS.n100 = { id: 'n100', label: '100', levels: N100_LEVELS, chars: N100_CHARS, base: 100, lang: 'ko-KR', doneKey: 'doneN100', gradKey: 'gradN100' };
+delete TRACKS.num;
+TRACKS.n100 = { id: 'n100', label: '123', levels: N100_LEVELS, chars: N100_CHARS, base: 100, lang: 'ko-KR', doneKey: 'doneN100', gradKey: 'gradN100' };
 TRACKS.gugu = { id: 'gugu', label: '구구단', levels: GUGU_LEVELS, chars: GUGU_CHARS, base: GUGU_LEVELS.length, lang: 'ko-KR', doneKey: 'doneGugu', gradKey: 'gradGugu', special: 'gugu' };
 
 // ===== 더하기 · 빼기 (30 이하, 1~5씩) =====

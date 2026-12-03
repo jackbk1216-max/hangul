@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v19 · 더하기·빼기',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v20 · 정자체·잔잔한 음악',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -23,6 +23,15 @@ const FX = Object.assign({ hint: '#ff5fb4', guide: '#c9a7ff', cross: '#e8d8fa' }
 // ---------- 저장 ----------
 let save = { done: {}, doneEn: {}, doneNum: {}, doneN100: {}, doneGugu: {}, doneCalc: {}, doneWord: {}, gradCalc: false, gradWord: false, calc: { best: {}, wrong: {} }, word: { best: {}, wrong: {} }, grad: false, gradEn: false, gradNum: false, gradN100: false, gradGugu: false, gugu: { best: {}, wrong: {} }, bonusGrad: false, aurora: false, music: true, sfx: true, track: 'ko', vol: { m: 1, s: 1 }, log: {}, friends: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+// 예전 '숫자 1~9/1~20' 코스 기록을 합쳐진 숫자 코스로 옮겨요
+try {
+  if (save.doneNum && Object.keys(save.doneNum).length) {
+    const lim = /20/.test((T && T.numSec) || '') ? 20 : 9;
+    Object.keys(save.doneNum).forEach(k => { if (+k < lim && !save.doneN100[k]) save.doneN100[k] = save.doneNum[k]; });
+    save.doneNum = {};
+  }
+  if (save.track === 'num') save.track = 'n100';
+} catch (e) { }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 
 // 코스(트랙): 한글 / ABC / 123 — 기록은 코스마다 따로 저장해요
@@ -36,7 +45,7 @@ const doneCount = () => Object.values(TRACKS).reduce((s, t) => s + Object.keys(s
 const baseDone = () => { let n = 0; for (let i = 0; i < BASE_COUNT; i++) if (DN()[i]) n++; return n; };
 const isOpen = i => save.free || i === 0 || (TR.boss && i === BASE_COUNT - 1 ? LEVELS_RAW.slice(0, -1).every((_, k) => DN()[k]) : (i < BASE_COUNT ? !!DN()[i - 1] : (baseDone() === BASE_COUNT && (i === BASE_COUNT || !!DN()[i - 1]))));
 const charOf = i => CHAR_BY_ID[LEVEL_CHARS[i]];
-const anyGrad = () => save.grad || save.gradEn || save.gradNum;
+const anyGrad = () => save.grad || save.gradEn || save.gradN100;
 // 받침 있으면 을/은, 없으면 를/는
 const josa = (w, a, b) => { const c = (w || '').trim().slice(-1).charCodeAt(0); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? a : b; };
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
