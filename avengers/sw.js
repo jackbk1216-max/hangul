@@ -1,5 +1,5 @@
 // 어벤져스 버전 오프라인 저장 (공통 파일은 한 단계 위 폴더에 있어요)
-const V = 'tp-avengers-v11';
+const V = 'tp-avengers-v12';
 const CORE = ['./', 'index.html', 'theme.css', 'marvel.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   '../style.css', '../data.js', '../data2.js', '../audio.js', '../art.js', '../app.js', '../kit.js', '../gugu.js', '../word.js', '../magic.js', '../friend.js']
   .concat(['ant', 'aurora', 'diana', 'drax', 'falcon', 'groot', 'hachu', 'hawk', 'helmet', 'hulk', 'hulk_art', 'im_1', 'im_2', 'im_3', 'im_mk3', 'im_mk43', 'im_mk6', 'marvel', 'okoye', 'panther', 'rhodey', 'rocket', 'shuri', 'sp_4', 'sp_asm2', 'sp_bnd', 'sp_fig', 'sp_jump', 'sp_wall', 'spidey', 'starlord', 'strange', 'strange_art', 'th_dw', 'th_eg', 'th_iw', 'th_jp', 'th_lt', 'th_rag', 'tony', 'wasp', 'widow'].map(i => 'assets/hero/' + i + '.jpg'));
