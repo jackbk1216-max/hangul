@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v22 · 진짜 노래 구구단',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v23 · 노래방·출석 도장',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -50,6 +50,23 @@ const anyGrad = () => save.grad || save.gradEn || save.gradN100;
 const josa = (w, a, b) => { const c = (w || '').trim().slice(-1).charCodeAt(0); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? a : b; };
 const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const todayCount = () => (save.log && save.log[dayKey()]) || 0;
+// 출석 도장: 오늘 앱을 열었다고 기록하고, 연속으로 며칠 왔는지 세요
+const dkOf = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function markToday() { save.days = save.days || {}; if (!save.days[dayKey()]) { save.days[dayKey()] = 1; persist(); } }
+function streakDays() { const dd = save.days || {}; let n = 0; const d = new Date(); if (!dd[dkOf(d)]) d.setDate(d.getDate() - 1); while (dd[dkOf(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+function weekBars() { // 최근 7일 쓴 글자 수 (부모용 기록)
+  const out = []; for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); out.push({ w: '일월화수목금토'[d.getDay()], n: (save.log && save.log[dkOf(d)]) || 0, came: !!(save.days && save.days[dkOf(d)]) }); } return out;
+}
+function renderDaily() { // 지도 위쪽의 연속 출석·오늘의 하트
+  const st = document.querySelector('#map .stats'); if (!st) return;
+  let chip = $('#streakChip'); if (!chip) { chip = document.createElement('span'); chip.id = 'streakChip'; chip.className = 'streakchip'; st.appendChild(chip); }
+  const s = streakDays(); chip.textContent = s >= 1 ? `🔥${s}일` : ''; chip.title = '연속으로 온 날';
+  if (!T.hud) { // 티니핑: 오늘의 하트 (하루 3글자)
+    let bar = $('#dailybar'); if (!bar) { bar = document.createElement('div'); bar.id = 'dailybar'; bar.className = 'dailybar'; const tabs = $('#tabs'); tabs.parentNode.insertBefore(bar, tabs); }
+    const goal = T.goal || 3, tc = todayCount();
+    bar.innerHTML = `<span class="dh">${Array.from({ length: goal }, (_, j) => `<i class="${j < tc ? 'on' : ''}">💖</i>`).join('')}</span><span class="dt">${tc >= goal ? '오늘의 하트 모으기 성공! 🎉' : `오늘의 하트 ${Math.min(tc, goal)}/${goal} · 글자를 쓰면 하트가 차요`}</span>`;
+  }
+}
 // 보너스 친구: 레벨을 끝낼 때마다(반복해도) 아직 못 만난 시즌 친구가 한 명씩 도감에 와요
 function awardFriend() {
   if (!Array.isArray(save.friends)) save.friends = [];
@@ -149,11 +166,15 @@ function checkProgress() {
     const goal = T.hud.goal || 3, d = dayKey();
     if (todayCount() >= goal && save.missionDay !== d) { save.missionDay = d; save.missions = (save.missions || 0) + 1; persist(); setTimeout(() => { toast(`🎯 오늘의 미션 완료! (${goal}글자)`); Sound.play('powerup'); confetti(50); }, 600); }
   }
+  else { // 티니핑: 오늘의 하트를 다 모으면 축하해요
+    const goal = T.goal || 3, d = dayKey();
+    if (todayCount() >= goal && save.heartDay !== d) { save.heartDay = d; save.hearts = (save.hearts || 0) + 1; persist(); setTimeout(() => { toast(`💖 오늘의 하트 모으기 성공! (${goal}글자)`); Sound.play('fanfare'); confetti(50); }, 600); }
+  }
   if (T.badges) { // 배지
     save.badges = save.badges || {}; let k = 0;
     T.badges.forEach(b => { if (!save.badges[b.id] && b.test()) { save.badges[b.id] = true; persist(); setTimeout(() => toast(`🏅 새 배지! ${b.icon} ${b.name}`), 1500 + 3300 * k++); } });
   }
-  renderHud();
+  renderHud(); renderDaily();
 }
 function badgesHtml() {
   if (!T.badges) return '';
@@ -178,7 +199,7 @@ function renderTabs() {
 }
 function renderMap() {
   const road = $('#road'); road.innerHTML = '';
-  renderTabs(); renderHud();
+  markToday(); renderTabs(); renderHud(); renderDaily();
   const next = LEVELS_RAW.findIndex((_, i) => !DN()[i] && isOpen(i));
   const sec = t => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = t; road.appendChild(d); };
   LEVELS_RAW.forEach((L, i) => {
@@ -240,6 +261,9 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
       <p style="margin:10px 0 2px"><b>📊 기록</b></p>
       <p class="mini" style="font-size:1.15em;opacity:1">오늘 <b>${todayCount()}</b>글자 · 전체 <b>${doneCount()}</b>글자 · 별 <b>${doneCount() * 3}</b>개<br>${Object.values(TRACKS).map(t => `${t.label} ${Object.keys(save[t.doneKey] || {}).length}/${t.levels.length}`).join(' · ')}${EXTRA.length ? `<br>🎁 보너스 친구 ${(save.friends || []).length}/${EXTRA.length}명` : ''}</p>${badgesHtml()}
+      <p style="margin:10px 0 2px"><b>📅 최근 7일</b> <span class="mini">(🔥 연속 ${streakDays()}일 · 전체 ${Object.keys(save.days || {}).length}일 방문)</span></p>
+      <div class="wkbars">${(() => { const w = weekBars(), mx = Math.max(3, ...w.map(x => x.n)); return w.map(x => `<span class="${x.came ? 'came' : ''}"><i style="height:${Math.round(x.n / mx * 46) + (x.came ? 6 : 0)}px"></i><b>${x.n || (x.came ? '·' : '')}</b><small>${x.w}</small></span>`).join(''); })()}</div>
+      ${(() => { const wr = Object.entries((save.gugu && save.gugu.wrong) || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `${k.replace('x', '×')}(${c}번)`); return wr.length ? `<p class="mini">🔁 구구단에서 자주 틀린 문제: <b>${wr.join(' · ')}</b></p>` : ''; })()}
       <div class="row"><button class="bigbtn" id="setClose" style="background:linear-gradient(180deg,#c9a7ff,#9b6bff);box-shadow:0 8px 0 #6f45c9">닫기</button></div>
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };

@@ -331,3 +331,30 @@ body.theme-marvel .gsdots i.now{background:#ff5252}
 .gsing + .row .bigbtn{min-width:0;padding:8px 14px}
 
 .sticker{font-size:64px;animation:gspop .6s ease-out;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+
+/* v23 노래방·출석·부모 기록 */
+.songlist{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.songbtn{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:20px;border:0;background:linear-gradient(180deg,#fff,#ffeaf6);box-shadow:0 5px 0 #f0b6dc,0 8px 14px rgba(0,0,0,.12);font:inherit;color:var(--ink);cursor:pointer}
+.songbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #f0b6dc}
+.songbtn .si{font-size:2em}.songbtn .st{display:flex;flex-direction:column}.songbtn small{opacity:.7;font-weight:500}
+body.theme-marvel .songbtn{background:linear-gradient(180deg,#26324a,#18223a);box-shadow:0 5px 0 #0c1426,0 0 14px rgba(80,160,255,.25);color:#e8f1ff}
+.streakchip{margin-left:8px;font-weight:900;color:#ff7a18;white-space:nowrap}
+.dailybar{display:flex;align-items:center;gap:10px;padding:2px 14px 8px;font-size:clamp(13px,2.2vw,17px)}
+.dailybar .dh i{font-style:normal;filter:grayscale(1) opacity(.35);transition:.3s}
+.dailybar .dh i.on{filter:none;animation:gspop .5s ease-out}
+.dailybar .dt{opacity:.85}
+.wkbars{display:flex;justify-content:center;gap:8px;align-items:flex-end;margin:6px 0 4px;min-height:84px}
+.wkbars span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:34px}
+.wkbars i{display:block;width:22px;min-height:3px;border-radius:8px 8px 3px 3px;background:rgba(0,0,0,.15)}
+.wkbars span.came i{background:linear-gradient(180deg,#ff8ad1,#e0489e)}
+.wkbars b{font-size:.85em}.wkbars small{opacity:.6}
+
+@media (max-width:480px){
+  #map header.bar{gap:4px;padding-left:8px;padding-right:8px}
+  #map header.bar .ibtn{width:33px;height:33px;font-size:16px;min-width:0;padding:0}
+  #map header.bar .btns{gap:4px}
+  #map header.bar .stats{padding:0 8px;font-size:.85em}
+  #map header.bar .mascot-s{width:40px;height:40px;flex:none}
+  #map .bubble{display:none}
+  .streakchip{margin-left:4px}
+}
