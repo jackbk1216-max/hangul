@@ -1,4 +1,4 @@
-﻿// ===== 티니핑 한글 쓰기 — 메인 로직 =====
+// ===== 티니핑 한글 쓰기 — 메인 로직 =====
 const $ = s => document.querySelector(s);
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 // 테마 설정 T: 티니핑(기본) / 어벤져스 등. 다른 테마는 페이지에서 window.TT 로 덮어써요.
@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v20 · 정자체·잔잔한 음악',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v21 · 구구단 노래',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],

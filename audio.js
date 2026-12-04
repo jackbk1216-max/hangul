@@ -285,5 +285,23 @@ const Sound = (() => {
   function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
   function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 
-  return { st, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  // ---- 구구단 노래용: 음 하나 내기 + 가벼운 박자(북·박수·하이햇) ----
+  function note(name, dur = 0.5, vol = 0.4) { if (!st.sfx || !ensure()) return; try { const t = ctx.currentTime, f = nf(name); bell(f, t, dur, vol); tone(f / 2, t, dur * 0.6, 'triangle', vol * 0.25, sfxG); } catch (e) { } }
+  let beatTimer = null, beatStep = 0, beatNext = 0, beatBpm = 100, beatOn = false;
+  function stopBeat() { beatOn = false; clearInterval(beatTimer); beatTimer = null; }
+  function startBeat(bpm = 100) {
+    if (!st.sfx || !ensure()) return; stopBeat(); beatOn = true; beatBpm = bpm; beatStep = 0; beatNext = ctx.currentTime + 0.1;
+    beatTimer = setInterval(() => {
+      if (!beatOn) return; const stp = 60 / beatBpm / 2;
+      while (beatNext < ctx.currentTime + 0.3) {
+        const s = beatStep % 8, t = beatNext;
+        if (s === 0 || s === 3 || s === 4) tone(100, t, 0.14, 'sine', 0.32, sfxG, 42);
+        if (s === 2 || s === 6) noise(t, 0.07, 2200, 0.1, sfxG, 1.2);
+        if (s % 2 === 1) noise(t, 0.03, 7500, 0.04, sfxG, 2);
+        if (s % 4 === 0) tone(nf(s === 0 ? 'C3' : 'G2'), t, 0.3, 'triangle', 0.16, sfxG);
+        beatNext += stp; beatStep++;
+      }
+    }, 80);
+  }
+  return { st, note, startBeat, stopBeat, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();

@@ -24,10 +24,11 @@
     Sound.play('pop');
     openModal(`<h1>${n}단</h1>${Art.html(ch, 0, 130)}
       <p>${ch.name}${josa(ch.name, '과', '와')} 함께 ${n}단을 해봐요!<br><span class="mini">${DN()[i] ? '✅ 통과했어요 ' : ''}${stars(best)}</span></p>
-      <div class="row" style="margin-bottom:8px"><button class="bigbtn" id="gLearn" ${btnStyle('blue')}>📖 배우기</button><button class="bigbtn" id="gTrace" ${btnStyle('green')}>✏️ 쓰기</button><button class="bigbtn" id="gQuiz">🎯 퀴즈</button></div>
+      <div class="row" style="margin-bottom:8px"><button class="bigbtn" id="gSing" ${btnStyle('purple')}>🎵 노래</button><button class="bigbtn" id="gLearn" ${btnStyle('blue')}>📖 배우기</button><button class="bigbtn" id="gTrace" ${btnStyle('green')}>✏️ 쓰기</button><button class="bigbtn" id="gQuiz">🎯 퀴즈</button></div>
       ${wr ? `<div class="row"><button class="bigbtn" id="gWrong" ${btnStyle('purple')} style="font-size:.8em">🔁 틀린 문제 ${wr}개</button></div>` : ''}
       <p class="mini">퀴즈에서 7개 이상 맞히면 ${n}단 통과!</p>
       <div class="row"><button class="bigbtn" id="gClose" ${btnStyle('purple')} style="font-size:.7em">닫기</button></div>`);
+    $('#gSing').onclick = () => { Sound.play('tap'); sing(n, i); };
     $('#gLearn').onclick = () => { Sound.play('tap'); learn(n, i); };
     $('#gTrace').onclick = () => { Sound.play('tap'); closeModal(); trace(n, i, 1); };
     $('#gQuiz').onclick = () => { Sound.play('tap'); quiz({ tables: [n], count: 10, level: i }); };
@@ -60,6 +61,73 @@
       $('#gBack').onclick = () => { Sound.play('tap'); startGugu(i); };
     }
     line(1);
+  }
+
+  // ---------- 노래로 배우기: 박자에 맞춰 같이 불러요 (따라 불러요 / 내가 불러요) ----------
+  const SCALE = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6'];
+  function sing(n, i, mode0) {
+    const my = ++session; let k = 1, mode = mode0 || 'follow', slow = false, playing = true, timers = [], shown = true;
+    const ch = charOf(i) || DIANA, bpm = () => slow ? 78 : 104;
+    const later = (fn, ms) => { const t = setTimeout(() => { if (session === my) fn(); }, ms); timers.push(t); };
+    const clearAll = () => { timers.forEach(clearTimeout); timers = []; try { speechSynthesis.cancel(); } catch (e) { } };
+    const quit = fn => { session++; clearAll(); Sound.stopBeat(); fn(); };
+    function floatNote(e) { const box = document.querySelector('.gsing'); if (!box) return; const s = document.createElement('span'); s.className = 'gnote'; s.textContent = e || rnd(['🎵', '🎶', '✨', '⭐']); s.style.left = (10 + Math.random() * 80) + '%'; box.appendChild(s); setTimeout(() => s.remove(), 1600); }
+    function screen() {
+      const dots = Array.from({ length: 9 }, (_, j) => `<i class="${j + 1 < k ? 'on' : j + 1 === k ? 'now' : ''}"></i>`).join('');
+      openModal(`<h1>🎵 ${n}단 노래</h1>
+        <div class="gsing">
+          <div class="gsch">${Art.html(ch, 0, 100)}</div>
+          <div class="gsline"><div class="geq" id="gsEq">${n} × ${k} = <b id="gsAns">${mode === 'solo' ? '❓' : n * k}</b></div>
+          <div class="gslyr" id="gsLyr"></div></div>
+          <div class="gsdots">${dots}</div>
+        </div>
+        <div class="row" style="margin-top:6px"><button class="bigbtn" id="gsPlay" style="font-size:.8em">${playing ? '⏸ 멈춤' : '▶ 계속'}</button><button class="bigbtn" id="gsMode" ${btnStyle('green')} style="font-size:.8em">${mode === 'solo' ? '🎤 내가 불러요' : '👂 따라 불러요'}</button><button class="bigbtn" id="gsSpd" ${btnStyle('blue')} style="font-size:.8em">${slow ? '🐢 느리게' : '🐇 보통'}</button><button class="bigbtn" id="gsEnd" ${btnStyle('purple')} style="font-size:.8em">끝</button></div>
+        <p class="mini">${mode === 'solo' ? '답을 내가 먼저 불러 보세요! 박자에 맞춰 짝!' : '박자에 맞춰 같이 따라 불러요!'}</p>`);
+      document.querySelector('.gsch').classList.add('bounce');
+      $('#gsPlay').onclick = () => { Sound.play('tap'); playing = !playing; if (playing) { Sound.startBeat(bpm()); verse(); } else { clearAll(); Sound.stopBeat(); screen(); } };
+      $('#gsMode').onclick = () => { Sound.play('tap'); mode = mode === 'solo' ? 'follow' : 'solo'; clearAll(); screen(); if (playing) verse(); };
+      $('#gsSpd').onclick = () => { Sound.play('tap'); slow = !slow; clearAll(); screen(); if (playing) { Sound.startBeat(bpm()); verse(); } };
+      $('#gsEnd').onclick = () => { Sound.play('tap'); quit(() => startGugu(i)); };
+      renderLyr(-1);
+    }
+    function words() { const w = chant(n, k).split(' '); if (mode === 'solo' && !shown) w[w.length - 1] = '?'; return w; }
+    function renderLyr(hi) { const el = $('#gsLyr'); if (!el) return; const w = words(); el.innerHTML = w.map((t, j) => `<span class="${j < hi ? 'past' : j === hi ? 'hot' : ''}">${t}</span>`).join(' '); }
+    function verse() {
+      if (session !== my || !playing) return;
+      const w = words(), full = chant(n, k).split(' '), q = full.slice(0, -1).join(' '), ans = full[full.length - 1], rate = slow ? .72 : .95, per = (slow ? 520 : 380);
+      shown = mode !== 'solo'; Sound.note(SCALE[k - 1], .6); floatNote();
+      const a = $('#gsAns'); if (a) a.textContent = mode === 'solo' ? '❓' : n * k;
+      const hl = (from, to, ms0) => { for (let j = from; j < to; j++) later(() => { renderLyr(j); floatNote(); }, ms0 + (j - from) * per); };
+      const next = () => later(() => { if (k < 9) { k++; screen(); verse(); } else finish(); }, slow ? 900 : 500);
+      if (mode === 'follow') {
+        hl(0, w.length, 0);
+        Sound.speak(chant(n, k), pitchOf(i), rate, () => { if (session === my && playing) { Sound.note(SCALE[Math.min(8, k)] || 'C6', .4, .3); next(); } });
+      } else {
+        hl(0, w.length - 1, 0);
+        Sound.speak(q, pitchOf(i), rate, () => {
+          if (session !== my || !playing) return;
+          // 아이가 답을 부를 차례: 박자 두 칸 쉬었다가 정답을 알려줘요
+          later(() => {
+            const aa = $('#gsAns'); shown = true; if (aa) { aa.textContent = n * k; aa.classList.add('pop'); }
+            renderLyr(w.length - 1); Sound.play(FX.sfxOk || 'ting', k); confetti(10); floatNote('🎉');
+            Sound.speak(ans, pitchOf(i) + .1, rate, () => { if (session === my && playing) next(); });
+          }, slow ? 2400 : 1700);
+        });
+      }
+    }
+    function finish() {
+      session++; clearAll(); Sound.stopBeat(); Sound.play('fanfare'); confetti(60);
+      openModal(`<h1>🎉 ${n}단 노래 끝!</h1><p>${n}단을 끝까지 불렀어요! 멋져요 🎤<br><span class="mini">${mode === 'follow' ? '이번엔 “내가 불러요”로 도전해 볼까요?' : '이제 퀴즈에 도전해 봐요!'}</span></p>
+        <div class="row"><button class="bigbtn" id="gsAgain" ${btnStyle('green')}>🎵 또 부르기</button><button class="bigbtn" id="gsSolo" ${btnStyle('blue')}>🎤 내가 불러요</button></div>
+        <div class="row"><button class="bigbtn" id="gsBack" ${btnStyle('purple')} style="font-size:.7em">${n}단 메뉴로</button></div>`);
+      $('#gsAgain').onclick = () => { Sound.play('tap'); sing(n, i, mode); };
+      $('#gsSolo').onclick = () => { Sound.play('tap'); sing(n, i, 'solo'); };
+      $('#gsBack').onclick = () => { Sound.play('tap'); startGugu(i); };
+    }
+    // 시작: 짧은 준비 소리와 함께 박자를 켜요 (화면이 바뀌면 박자도 꺼요)
+    const watch = setInterval(() => { if (session !== my) { clearInterval(watch); clearAll(); Sound.stopBeat(); } }, 300);
+    screen(); Sound.startBeat(bpm());
+    Sound.speak(`${n}단 노래! 하나 둘 셋 시작!`, pitchOf(i), .95, () => { if (session === my && playing) later(verse, 150); });
   }
 
   // ---------- 따라 쓰기: 답(숫자)을 한 번씩 따라 써요 ----------

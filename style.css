@@ -305,3 +305,27 @@ body:not(.theme-marvel) .dcard:not(.lock):hover .pingbox{animation:bump .6s}
 .wq{font-size:clamp(26px,7vw,40px);color:#7a3fb0;padding:18px 0}
 .wcons{font-size:clamp(38px,9vw,62px)}
 .whint{font-size:clamp(14px,2.8vw,20px);opacity:.75}
+
+/* v21 구구단 노래 */
+.gsing{position:relative;overflow:hidden;border-radius:22px;padding:10px 6px 6px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,230,250,.45))}
+.gsch{display:flex;justify-content:center}
+.gsch.bounce{animation:gsbounce .58s ease-in-out infinite}
+@keyframes gsbounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.05,.97)}}
+.gslyr{font-size:1.5em;font-weight:900;min-height:1.6em;letter-spacing:.02em}
+.gslyr span{display:inline-block;opacity:.45;transition:transform .15s,opacity .15s}
+.gslyr span.past{opacity:.8}
+.gslyr span.hot{opacity:1;transform:scale(1.35);color:#e0489e;text-shadow:0 0 12px rgba(255,120,200,.7)}
+#gsAns.pop{display:inline-block;animation:gspop .5s ease-out}
+@keyframes gspop{0%{transform:scale(.3)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.gsdots{display:flex;justify-content:center;gap:7px;margin:8px 0 2px}
+.gsdots i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.14)}
+.gsdots i.on{background:#ffb703}.gsdots i.now{background:#e0489e;transform:scale(1.4)}
+.gnote{position:absolute;bottom:10px;font-size:1.6em;pointer-events:none;animation:gsnote 1.5s ease-out forwards}
+@keyframes gsnote{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-190px) rotate(25deg);opacity:0}}
+body.theme-marvel .gsing{background:linear-gradient(180deg,rgba(20,40,70,.55),rgba(60,20,30,.45))}
+body.theme-marvel .gslyr span.hot{color:#ffd54f;text-shadow:0 0 12px rgba(255,200,60,.8)}
+body.theme-marvel .gsdots i.now{background:#ff5252}
+
+.gsing + .row{flex-wrap:wrap;gap:6px}.gsing + .row .bigbtn{flex:none;padding-left:14px;padding-right:14px}
+
+.gsing + .row .bigbtn{min-width:0;padding:8px 14px}
