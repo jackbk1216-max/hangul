@@ -374,3 +374,26 @@ body.theme-marvel .stk.on{background:linear-gradient(180deg,#26324a,#18223a);box
 /* v25 영어 그림 퀴즈 */
 .picq{text-align:center;margin:6px 0}
 .picq-e{font-size:min(30vw,150px);line-height:1.1;animation:gspop .5s ease-out;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+
+/* v26 놀러 온 친구 · 숨은 친구 · 쓰기 반응 */
+.visitor{position:fixed;z-index:25;width:min(84px,20vw);cursor:pointer;pointer-events:auto}
+.visitor .pingbox{width:100%!important;height:auto!important;aspect-ratio:1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #ff9ae8)}
+.visitor.vl{left:0;animation:vpeekL 3.8s ease-in-out forwards}
+.visitor.vr{right:0;animation:vpeekR 3.8s ease-in-out forwards}.visitor.vr .vbody{transform:scaleX(-1)}
+@keyframes vpeekL{0%{transform:translateX(-105%)}14%,84%{transform:translateX(-12%)}100%{transform:translateX(-105%)}}
+@keyframes vpeekR{0%{transform:translateX(105%)}14%,84%{transform:translateX(12%)}100%{transform:translateX(105%)}}
+.visitor.hit .vbody{animation:vhit .5s ease-out}
+@keyframes vhit{50%{transform:scale(1.25) rotate(8deg)}}
+.hider{position:fixed;z-index:24;width:min(66px,16vw);cursor:pointer;pointer-events:auto;opacity:.95}
+.hider .pingbox{width:100%!important;height:auto!important;aspect-ratio:1}
+.hider.hl{left:0;animation:hidL 2.6s ease-in-out infinite alternate}
+.hider.hr{right:0;animation:hidR 2.6s ease-in-out infinite alternate}.hider.hr .hbody{transform:scaleX(-1)}
+@keyframes hidL{from{transform:translateX(-62%)}to{transform:translateX(-48%)}}
+@keyframes hidR{from{transform:translateX(62%)}to{transform:translateX(48%)}}
+.hider.got{animation:hgot .7s ease-out forwards}
+@keyframes hgot{0%{transform:translateX(0) scale(1)}60%{transform:translateX(0) scale(1.5);opacity:1}100%{transform:translateX(0) scale(1.8);opacity:0}}
+.dailybar .dhide{margin-left:auto;white-space:nowrap}
+#playPing.pose-hop{animation:phop .5s ease-out}#playPing.pose-tilt{animation:ptilt .6s ease-in-out}#playPing.pose-dance{animation:pdance 1.4s ease-in-out}
+@keyframes phop{40%{transform:translateY(-14px) scale(1.12)}}
+@keyframes ptilt{30%{transform:rotate(-14deg)}65%{transform:rotate(10deg)}}
+@keyframes pdance{15%{transform:translateY(-12px) rotate(-12deg)}35%{transform:translateY(0) rotate(12deg)}55%{transform:translateY(-12px) rotate(-12deg)}75%{transform:translateY(0) rotate(12deg)}}
