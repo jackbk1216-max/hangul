@@ -329,3 +329,5 @@ body.theme-marvel .gsdots i.now{background:#ff5252}
 .gsing + .row{flex-wrap:wrap;gap:6px}.gsing + .row .bigbtn{flex:none;padding-left:14px;padding-right:14px}
 
 .gsing + .row .bigbtn{min-width:0;padding:8px 14px}
+
+.sticker{font-size:64px;animation:gspop .6s ease-out;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}

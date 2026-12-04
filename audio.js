@@ -285,23 +285,45 @@ const Sound = (() => {
   function play(name, ...a) { if (!st.sfx) return; if (!ensure()) return; try { fx[name](...a); } catch (e) { } }
   function unlock() { ensure(); try { if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { } }
 
-  // ---- 구구단 노래용: 음 하나 내기 + 가벼운 박자(북·박수·하이햇) ----
-  function note(name, dur = 0.5, vol = 0.4) { if (!st.sfx || !ensure()) return; try { const t = ctx.currentTime, f = nf(name); bell(f, t, dur, vol); tone(f / 2, t, dur * 0.6, 'triangle', vol * 0.25, sfxG); } catch (e) { } }
-  let beatTimer = null, beatStep = 0, beatNext = 0, beatBpm = 100, beatOn = false;
+  // ---- 구구단 노래용: 단마다 다른 조·빠르기·화음의 반주 + 멜로디 음 + 말 한마디씩 ----
+  // 코드(화음): 으뜸음(root)에서 몇 반음 떨어졌는지로 적어요 (장3화음)
+  const CH = { I: [0, 4, 7], vi: [-3, 0, 4], IV: [-7, -3, 0], V: [-5, -1, 2], ii: [-10, -7, -3] };
+  const SF = s => 440 * Math.pow(2, s / 12); // A4=0 반음
+  let song = null, beatTimer = null, beatNext = 0, beatStep = 0, barT = 0, beatOn = false;
   function stopBeat() { beatOn = false; clearInterval(beatTimer); beatTimer = null; }
-  function startBeat(bpm = 100) {
-    if (!st.sfx || !ensure()) return; stopBeat(); beatOn = true; beatBpm = bpm; beatStep = 0; beatNext = ctx.currentTime + 0.1;
+  // o: {bpm, root(A4 기준 반음), prog:['I','vi','IV','V'], kit:'pop'|'march'|'soft'}
+  function startSong(o) {
+    if (!st.sfx || !ensure()) return; stopBeat();
+    song = Object.assign({ bpm: 100, root: -9, prog: ['I', 'vi', 'IV', 'V'], kit: 'pop' }, o);
+    beatOn = true; beatStep = 0; beatNext = ctx.currentTime + 0.12; barT = beatNext;
     beatTimer = setInterval(() => {
-      if (!beatOn) return; const stp = 60 / beatBpm / 2;
+      if (!beatOn) return; const stp = 60 / song.bpm / 2;
       while (beatNext < ctx.currentTime + 0.3) {
-        const s = beatStep % 8, t = beatNext;
-        if (s === 0 || s === 3 || s === 4) tone(100, t, 0.14, 'sine', 0.32, sfxG, 42);
-        if (s === 2 || s === 6) noise(t, 0.07, 2200, 0.1, sfxG, 1.2);
-        if (s % 2 === 1) noise(t, 0.03, 7500, 0.04, sfxG, 2);
-        if (s % 4 === 0) tone(nf(s === 0 ? 'C3' : 'G2'), t, 0.3, 'triangle', 0.16, sfxG);
+        const s = beatStep % 8, bar = Math.floor(beatStep / 8), t = beatNext, ch = CH[song.prog[bar % song.prog.length]], R = song.root;
+        if (s === 0) barT = t;
+        if (s === 0 || s === 4 || (song.kit === 'march' && (s === 2 || s === 6))) tone(100, t, 0.14, 'sine', 0.3, sfxG, 42);
+        if (s === 2 || s === 6) noise(t, 0.07, 2200, song.kit === 'soft' ? 0.06 : 0.1, sfxG, 1.2);
+        if (s % 2 === 1 && song.kit !== 'soft') noise(t, 0.03, 7500, 0.04, sfxG, 2);
+        if (s === 0 || s === 4) tone(SF(R + ch[0] - 12 + (ch[0] > 3 ? -12 : 0)), t, 0.34, 'triangle', 0.2, sfxG);
+        if (s === 3 || s === 7) tone(SF(R + ch[0]), t, 0.16, 'triangle', 0.09, sfxG);
+        if (s % 2 === 0) tone(SF(R + ch[1 + (s / 2) % 2] + 12), t, 0.3, 'sine', 0.07, sfxG); // 화음을 쪼갠 반짝 소리
         beatNext += stp; beatStep++;
       }
     }, 80);
   }
-  return { st, note, startBeat, stopBeat, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  // 다음 마디(4박)가 시작할 때까지 남은 시간(ms) — 가사를 박자에 딱 맞춰 시작하려고 써요
+  function nextBarMs() {
+    if (!beatOn || !ctx) return 0; const L = 60 / song.bpm * 4; let t = barT; while (t < ctx.currentTime + 0.12) t += L; return Math.round((t - ctx.currentTime) * 1000);
+  }
+  const beatMs = () => song ? 60000 / song.bpm : 600;
+  // 멜로디 음: 으뜸음 기준 반음 수, 높은 옥타브의 맑은 종소리 + 부드러운 받침
+  function songNote(semi, dur = 0.5, vol = 0.34) {
+    if (!st.sfx || !ensure() || !song) return; try { const t = ctx.currentTime, f = SF(song.root + semi + 12); bell(f, t, dur, vol); tone(f / 2, t, dur * 0.7, 'triangle', vol * 0.22, sfxG); } catch (e) { }
+  }
+  // 노래 중 말 한 마디: 목소리 높낮이로 멜로디 느낌을 내요 (음악 줄이기·끝 알림 없이 바로 재생)
+  function word(text, pitch = 1.2, rate = 1, lang = 'ko-KR') {
+    if (!st.sfx || !('speechSynthesis' in window)) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text), v = koVoice; u.lang = lang; if (v) u.voice = v; u.pitch = Math.max(.1, Math.min(2, pitch)); u.rate = rate; u.volume = sfxVol; speechSynthesis.speak(u); } catch (e) { }
+  }
+  const hush = on => { try { duckTo(!on, 0.2); } catch (e) { } };  return { st, startSong, stopBeat, nextBarMs, beatMs, songNote, word, hush, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();
