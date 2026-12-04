@@ -358,3 +358,15 @@ body.theme-marvel .songbtn{background:linear-gradient(180deg,#26324a,#18223a);bo
   #map .bubble{display:none}
   .streakchip{margin-left:4px}
 }
+
+/* v24 스티커북 */
+.stickerchip{margin-left:6px;border:0;background:rgba(255,255,255,.7);border-radius:14px;padding:2px 9px;font:inherit;font-weight:900;color:#9b6bff;cursor:pointer;white-space:nowrap}
+body.theme-marvel .stickerchip{background:rgba(255,255,255,.12);color:#9fd0ff}
+.stkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;max-height:46vh;overflow:auto;padding:2px}
+.stk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:rgba(0,0,0,.06);text-align:center;font-size:.8em}
+.stk i{font-style:normal;font-size:2.2em;line-height:1.1;filter:grayscale(1) opacity(.4)}
+.stk b{font-size:.9em;line-height:1.15}.stk small{opacity:.65;font-size:.72em;font-weight:500;line-height:1.15}
+.stk.on{background:linear-gradient(180deg,#fff,#ffeaf6);box-shadow:0 3px 0 #f0b6dc}
+.stk.on i{filter:none;animation:gspop .5s ease-out}
+body.theme-marvel .stk.on{background:linear-gradient(180deg,#26324a,#18223a);box-shadow:0 3px 0 #0c1426;color:#e8f1ff}
+@media (max-width:480px){.stkgrid{grid-template-columns:repeat(3,1fr)}.stickerchip{margin-left:3px;padding:2px 6px}}
