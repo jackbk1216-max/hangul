@@ -6,11 +6,13 @@
 
   // 노래 목록: 줄마다 [위에 크게 보일 것, 부르는 말 3마디(마지막은 아이가 맞히는 칸)]
   function sets() {
-    const ko = (TRACKS.ko ? TRACKS.ko.levels : []).slice(0, 24);
+    const kall = (TRACKS.ko ? TRACKS.ko.levels : []), ko = kall.slice(0, 14), kov = kall.slice(14, 24);
     const en = (TRACKS.en ? TRACKS.en.levels : []);
     const nm = (TRACKS.n100 ? TRACKS.n100.levels : []).slice(0, 20);
     return [
-      { id: 'ko', icon: '🌸', title: '자음 모음 노래', song: { bpm: 100, root: -9, prog: ['I', 'vi', 'IV', 'V'], kit: 'pop' }, name: '가나다 송',
+      { id: 'kov', icon: '🌈', title: '모음 노래', song: { bpm: 92, root: -4, prog: ['I', 'V', 'vi', 'IV'], kit: 'soft' }, name: '아야어여 송',
+        lines: kov.map(L => ({ big: `${L[0]} ${L[3] || ''}`, words: [{ t: L[1] }, { t: L[1] }, { t: L[2] }] })) },
+      { id: 'ko', icon: '🌸', title: '자음 노래', song: { bpm: 100, root: -9, prog: ['I', 'vi', 'IV', 'V'], kit: 'pop' }, name: '가나다 송',
         lines: ko.map(L => ({ big: `${L[0]} ${L[3] || ''}`, words: [{ t: L[1] }, { t: L[1] }, { t: L[2] }] })) },
       { id: 'en', icon: '🔤', title: 'ABC 노래', song: { bpm: 104, root: -2, prog: ['I', 'V', 'vi', 'IV'], kit: 'pop' }, name: 'ABC 송',
         lines: en.map(L => ({ big: `${L[0]} ${L[3] || ''}`, words: [{ t: L[1] }, { t: L[1] }, { t: L[4] || L[2], lang: 'en-US' }] })) },
@@ -28,14 +30,32 @@
     Sound.play('pop');
     openModal(`<h1>🎤 노래방</h1><p>어떤 노래를 부를까요?</p>
       <div class="songlist">${ss.map(s => `<button class="songbtn" data-id="${s.id}"><span class="si">${s.icon}</span><span class="st"><b>${s.title}</b><small>“${s.name}” · ${s.lines.length}줄 ${done[s.id] ? '· 🎤 ' + done[s.id] + '번 불렀어요' : ''}</small></span></button>`).join('')}
+        <button class="songbtn" data-id="picq"><span class="si">🖼️</span><span class="st"><b>영어 그림 퀴즈</b><small>그림을 보고 영어 단어를 골라요 ${done.picq ? '· ' + done.picq + '번 통과' : ''}</small></span></button>
         ${typeof window.startGuguFree === 'function' ? `<button class="songbtn" data-id="gugu"><span class="si">✖️</span><span class="st"><b>구구단 노래</b><small>2단~9단 · 단마다 다른 노래</small></span></button>` : ''}</div>
       <div class="row"><button class="bigbtn" id="srClose" ${btn('purple')} style="font-size:.7em">닫기</button></div>`);
     document.querySelectorAll('.songbtn').forEach(b => b.onclick = () => {
       Sound.play('tap'); const id = b.dataset.id;
+      if (id === 'picq') return picQuiz();
       if (id === 'gugu') { closeModal(); if (typeof startGuguFree === 'function') startGuguFree(); return; }
       sing(ss.find(s => s.id === id), 'follow', false);
     });
     $('#srClose').onclick = () => { Sound.play('tap'); closeModal(); };
+  }
+
+  // ---------- 영어 그림 퀴즈: 그림을 보고 영어 단어를 골라요 (Kit 퀴즈 엔진) ----------
+  function picQuiz() {
+    const lv = (TRACKS.en ? TRACKS.en.levels : []).filter(L => L[4] && L[3]);
+    if (typeof Kit === 'undefined' || lv.length < 4) return room();
+    const pick = shuffle(lv.slice()).slice(0, 10), say = (t, r) => Sound.speak(t, 1.1, r || .85, null, 'en-US');
+    Kit.quiz({
+      items: pick, level: -1, tag: '🖼️ 영어 그림', txt: true, cols: 2, char: typeof charOf === 'function' ? charOf(0) : null,
+      bodyHtml: L => `<div class="picq"><div class="picq-e">${L[3]}</div><p class="mini" style="font-size:1.1em;opacity:1">영어로 뭘까요? 🤔</p></div>`,
+      options: L => [{ html: L[4], correct: true }].concat(shuffle(lv.filter(x => x[4] !== L[4])).slice(0, 3).map(x => ({ html: x[4], correct: false }))),
+      speakQ: L => Sound.speak('이 그림은 영어로 뭘까요?', 1.25, .95),
+      speakA: (L, timeout) => `${timeout ? '시간이 다 됐어요! ' : ''}${L[4]}! 영어로 ${L[4]}예요!`,
+      keyOf: L => L[0],
+      onDone: pass => { if (pass) { store().picq = (store().picq || 0) + 1; persist(); if (typeof checkProgress === 'function') checkProgress(); } renderMap(); },
+    });
   }
 
   function sing(S, mode0, slow0) {

@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v24 · 스티커북',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v25 · 모음 노래·그림 퀴즈·난이도',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -256,6 +256,9 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
         <button class="bigbtn" id="setFree" style="background:linear-gradient(180deg,#8fd8ff,#5a8dff);box-shadow:0 8px 0 #3d63c9;${on ? '' : 'opacity:.45;animation:none'}">${on ? '✔ ' : ''}내가 고를래요</button>
       </div>
       <p class="mini">${on ? '지금은 모든 글자가 열려 있어서, 어느 글자부터든 시작할 수 있어요.' : '지금은 처음 글자부터 차례로 열려요. (기본)'}<br>모은 친구와 기록은 그대로 유지돼요.</p>
+      <p style="margin:10px 0 2px"><b>✏️ 글자 쓰기 난이도</b></p>
+      <div class="row" style="margin-bottom:6px">${[['easy', '🐣 쉬워요'], ['normal', '🙂 보통'], ['hard', '🦁 어려워요']].map(([k, t]) => `<button class="bigbtn diffbtn" data-d="${k}" style="font-size:.75em;${(save.diff || 'normal') === k ? '' : 'opacity:.45;animation:none'}">${(save.diff || 'normal') === k ? '✔ ' : ''}${t}</button>`).join('')}</div>
+      <p class="mini">쉬움: 선을 조금 벗어나도 통과 · 어려움: 선을 꼼꼼하게 따라 써야 통과</p>
       <p style="margin:10px 0 2px"><b>🔊 소리 크기</b></p>
       <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
@@ -268,6 +271,7 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <p class="mini" style="margin-top:8px">${APP_VER}</p>`);
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
     $('#setFree').onclick = () => { save.free = true; persist(); Sound.play('magic'); closeModal(); renderMap(); };
+    document.querySelectorAll('.diffbtn').forEach(b => b.onclick = () => { save.diff = b.dataset.d; persist(); Sound.play('ting', 2); openSettings(); });
     $('#setClose').onclick = () => { Sound.play('tap'); closeModal(); };
     const applyVol = () => { save.vol = { m: $('#volM').value / 100, s: $('#volS').value / 100 }; Sound.setVol(save.vol.m, save.vol.s); persist(); };
     $('#volM').oninput = applyVol;
@@ -359,16 +363,17 @@ function evaluate(Eraw, Uraw) {
   const E = resample(Eraw, 50), lenE = plen(E), lenU = plen(Uraw);
   if (Uraw.length < 3 || lenU < lenE * 0.5) return 'short';
   const U = resample(Uraw, 50);
-  const sc = Math.max(0.65, Math.min(1, lenE / 70));
+  const D = ({ easy: [1.4, .65, .7], normal: [1, .75, .8], hard: [.78, .85, .88] })[save.diff] || [1, .75, .8]; // 쓰기 난이도: [허용 거리 배수, 덮기 비율, 모양 비율]
+  const sc = Math.max(0.65, Math.min(1, lenE / 70)) * D[0];
   const closed = dist(E[0], E[E.length - 1]) < 8;
   if (!closed) {
     if (dist(U[0], E[0]) > 26 * sc) return 'start';
     if (dist(U[49], E[49]) > 30 * sc) return 'end';
   }
   let cov = 0; for (const p of E) if (minD(p, U) <= 22 * sc) cov++;
-  if (cov / E.length < 0.75) return 'cover';
+  if (cov / E.length < D[1]) return 'cover';
   let pre = 0; for (const q of U) if (minD(q, E) <= 25 * sc) pre++;
-  if (pre / U.length < 0.8) return 'shape';
+  if (pre / U.length < D[2]) return 'shape';
   return 'ok';
 }
 

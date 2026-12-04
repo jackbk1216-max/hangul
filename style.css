@@ -370,3 +370,7 @@ body.theme-marvel .stickerchip{background:rgba(255,255,255,.12);color:#9fd0ff}
 .stk.on i{filter:none;animation:gspop .5s ease-out}
 body.theme-marvel .stk.on{background:linear-gradient(180deg,#26324a,#18223a);box-shadow:0 3px 0 #0c1426;color:#e8f1ff}
 @media (max-width:480px){.stkgrid{grid-template-columns:repeat(3,1fr)}.stickerchip{margin-left:3px;padding:2px 6px}}
+
+/* v25 영어 그림 퀴즈 */
+.picq{text-align:center;margin:6px 0}
+.picq-e{font-size:min(30vw,150px);line-height:1.1;animation:gspop .5s ease-out;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
