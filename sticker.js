@@ -28,7 +28,7 @@
     { id: 'gm', e: '🧮', h: '🧮', name: '구구단 박사', how: '구구단 퀴즈를 모두 통과해요', t: () => n(save.doneGugu) >= 9 },
     { id: 'ex', e: '➕', h: '📖', name: '더하기·단어', how: hero() ? '단어 공부를 한 번 해요' : '더하기 빼기를 한 번 해요', t: () => n(save.doneCalc) >= 1 || n(save.doneWord) >= 1 },
     { id: 'hs', tp: 1, e: '🔍', h: '🔍', name: '숨바꼭질 왕', how: '숨은 친구 3명을 하루에 모두 찾아요', t: () => (save.hideWin || 0) >= 1 },
-  ].filter(s => !(s.tp && hero()));
+  ];
   const got =() => { save.stk = save.stk || {}; return save.stk; };
   const em = s => hero() ? s.h : s.e;
 

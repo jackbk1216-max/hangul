@@ -1,7 +1,8 @@
-// ===== 🏠 티니핑 친구가 자주 놀러 와요 (티니핑 앱 전용) =====
+﻿// ===== 🏠 티니핑 친구가 자주 놀러 와요 (티니핑 앱 전용) =====
 // A) 지도 화면에서 친구가 가장자리에서 빼꼼  B) 쓰는 중 작은 친구가 반응  C) 하루 3명 숨은 친구 찾기
 (function () {
-  if (typeof T === 'undefined' || T.hud || typeof CHAR_LIST === 'undefined') return;
+  if (typeof T === 'undefined' || typeof CHAR_LIST === 'undefined') return;
+  const HERO = !!T.hud, HELLO = (T.magic && T.magic.hello) || '';
   const pool = CHAR_LIST.filter(o => o.id);
   if (!pool.length) return;
   const onMap = () => cur === 'map' && !document.hidden && !$('#modal').classList.contains('show');
@@ -22,7 +23,7 @@
       if (d.classList.contains('hit')) return; d.classList.add('hit');
       Sound.play('pop'); confetti(16, false);
       save.love = save.love || {}; save.love[ch.id] = (save.love[ch.id] || 0) + 1; persist();
-      Sound.speak(`${ch.name}${josa(ch.name, '이야', '야')}! 안녕!`, 1.4, .95);
+      Sound.speak(HERO ? `${ch.name}, ${HELLO || '출동!'}` : `${ch.name}${josa(ch.name, '이야', '야')}! 안녕!`, 1.4, .95);
     };
     d.addEventListener('animationend', e => { if (e.animationName === 'vpeekL' || e.animationName === 'vpeekR') { d.remove(); busy = false; } });
     document.body.appendChild(d);
@@ -75,7 +76,7 @@
     save.hide.f.push(i); persist();
     Sound.play('magic'); confetti(24, false);
     const n = save.hide.f.length;
-    Sound.speak(n >= 3 ? '와! 숨은 친구를 모두 찾았어요!' : `${s.ch.name}${josa(s.ch.name, '을', '를')} 찾았다!`, 1.35, .95);
+    Sound.speak(n >= 3 ? (HERO ? '와! 숨은 영웅을 모두 찾았어요!' : '와! 숨은 친구를 모두 찾았어요!') : `${s.ch.name}${josa(s.ch.name, '을', '를')} 찾았다!`, 1.35, .95);
     setTimeout(() => d.remove(), 700);
     renderChip();
     if (n >= 3 && !save.hide.won) {
@@ -84,7 +85,7 @@
         const o = typeof awardFriend === 'function' ? awardFriend() : null;
         Sound.play('fanfare'); confetti(70);
         openModal(`<h1>🔍 숨바꼭질 왕!</h1><div style="display:flex;justify-content:center;margin:6px 0">${o ? Art.html(o, 0, 120) : '<span style="font-size:70px">👑</span>'}</div>
-          <p>${o ? `숨은 친구를 모두 찾아서 새 친구 <b>${o.name}</b>${josa(o.name, '이', '가')} 놀러 왔어요! 🎁` : '숨은 친구를 모두 찾았어요! 대단해요! 👑'}</p>
+          <p>${o ? `숨은 친구를 모두 찾아서 새 친구 <b>${o.name}</b>${josa(o.name, '이', '가')} 놀러 왔어요! 🎁` : (HERO ? '숨은 영웅을 모두 찾았어요! 대단해요! 👑' : '숨은 친구를 모두 찾았어요! 대단해요! 👑')}</p>
           <div class="row"><button class="bigbtn" id="hideOk">와아!</button></div>`);
         $('#hideOk').onclick = () => { Sound.play('tap'); closeModal(); if (typeof renderMap === 'function') renderMap(); };
         if (typeof window.stickerCheck === 'function') window.stickerCheck();
@@ -92,11 +93,12 @@
     }
   }
   function renderChip() {
-    const bar = $('#dailybar'); if (!bar) return;
+    const bar = $('#dailybar') || document.querySelector('#map .stats'); if (!bar) return;
     let c = bar.querySelector('.dhide');
-    if (!c) { c = document.createElement('span'); c.className = 'dhide'; bar.appendChild(c); }
+    if (!c) { c = document.createElement('span'); c.className = 'dhide' + (HERO ? ' streakchip' : ''); bar.appendChild(c); }
     const n = (save.hide && save.hide.d === dayKey()) ? save.hide.f.length : 0;
-    c.textContent = n >= 3 ? '🔍 숨은 친구 다 찾음! 👑' : `🔍 숨은 친구 ${n}/3`;
+    const w = HERO ? '영웅' : '친구';
+    c.textContent = n >= 3 ? (HERO ? '🔍 다 찾음! 👑' : '🔍 숨은 친구 다 찾음! 👑') : (HERO ? `🔍${n}/3` : `🔍 숨은 ${w} ${n}/3`);
     c.title = '화면 가장자리에 숨어 있어요';
   }
   const _rd = window.renderDaily;
@@ -108,3 +110,4 @@
     els.forEach(e => e.style.display = show ? '' : 'none');
   }, 700);
 })();
+

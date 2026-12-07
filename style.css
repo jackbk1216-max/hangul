@@ -397,3 +397,15 @@ body.theme-marvel .stk.on{background:linear-gradient(180deg,#26324a,#18223a);box
 @keyframes phop{40%{transform:translateY(-14px) scale(1.12)}}
 @keyframes ptilt{30%{transform:rotate(-14deg)}65%{transform:rotate(10deg)}}
 @keyframes pdance{15%{transform:translateY(-12px) rotate(-12deg)}35%{transform:translateY(0) rotate(12deg)}55%{transform:translateY(-12px) rotate(-12deg)}75%{transform:translateY(0) rotate(12deg)}}
+
+/* v27 글자 보상 */
+.halo.hdance{animation:hdance 1.4s ease-in-out}
+@keyframes hdance{0%{transform:scale(1)}20%{transform:scale(1.18) rotate(-8deg)}40%{transform:scale(1.1) rotate(8deg)}60%{transform:scale(1.18) rotate(-6deg)}80%{transform:scale(1.08) rotate(5deg)}100%{transform:scale(1)}}
+.combobanner{position:fixed;left:50%;top:14%;z-index:60;transform:translateX(-50%);padding:10px 22px;border-radius:30px;font-weight:900;font-size:clamp(20px,5vw,34px);color:#fff;background:linear-gradient(180deg,#ff9ad9,#b388ff);box-shadow:0 6px 0 #7a4fd6,0 0 24px #ffd1f0;pointer-events:none;white-space:nowrap;animation:cbanner 2.1s ease-out forwards}
+.combobanner.mid{background:linear-gradient(180deg,#ffd54f,#ff8a3d);box-shadow:0 6px 0 #c9631f,0 0 28px #ffe08a}
+.combobanner.big{background:linear-gradient(180deg,#7de3ff,#5a8dff);box-shadow:0 6px 0 #3d63c9,0 0 32px #bfe9ff;font-size:clamp(22px,6vw,40px)}
+.theme-marvel .combobanner{background:linear-gradient(180deg,#ff5a4f,#b3121d);box-shadow:0 6px 0 #6e0a12,0 0 24px #4fd8ff}
+.theme-marvel .combobanner.mid{background:linear-gradient(180deg,#ffd54f,#e08a00);box-shadow:0 6px 0 #8a5600,0 0 24px #ffe08a}
+.theme-marvel .combobanner.big{background:linear-gradient(180deg,#4fd8ff,#1b6fd6);box-shadow:0 6px 0 #0e3f85,0 0 28px #bfefff}
+@keyframes cbanner{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.15)}25%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+.theme-marvel .visitor .pingbox,.theme-marvel .hider .pingbox{filter:drop-shadow(0 0 8px #4fd8ff)}
