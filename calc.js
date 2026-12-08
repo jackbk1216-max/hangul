@@ -142,7 +142,7 @@
       const lanes = shuffle([8, 30, 52, 74]);
       vals.forEach((v, k) => {
         const b = document.createElement('button'); b.className = 'bln'; b.textContent = v; b.style.left = lanes[k] + '%'; b.style.background = `radial-gradient(circle at 35% 30%,#fff9,${COLS[(q + k) % COLS.length]} 60%)`;
-        b.style.animationDuration = (7.5 + Math.random() * 2.5) + 's'; b.style.animationDelay = (k * .35) + 's';
+        b.style.animationDuration = (13 + Math.random() * 3) + 's'; b.style.animationDelay = (k * .4) + 's';
         const right = v === r;
         b.onclick = () => {
           if (fin) return;
