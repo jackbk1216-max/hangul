@@ -409,3 +409,38 @@ body.theme-marvel .stk.on{background:linear-gradient(180deg,#26324a,#18223a);box
 .theme-marvel .combobanner.big{background:linear-gradient(180deg,#4fd8ff,#1b6fd6);box-shadow:0 6px 0 #0e3f85,0 0 28px #bfefff}
 @keyframes cbanner{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.15)}25%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
 .theme-marvel .visitor .pingbox,.theme-marvel .hider .pingbox{filter:drop-shadow(0 0 8px #4fd8ff)}
+
+/* v29 단어 모험 */
+.wgtop{display:flex;justify-content:space-between;font-size:.9em;opacity:.85;margin-bottom:2px}
+.wgpath{display:flex;gap:6px;justify-content:center;margin:2px 0 4px}
+.wgpath i{font-style:normal;width:30px;height:30px;line-height:30px;border-radius:50%;background:#eee;color:#999;font-size:.85em;text-align:center}
+.wgpath i.on{background:#8be8a8;color:#0b5b34}.wgpath i.now{background:#ff7ac8;color:#fff;animation:bob 1.2s ease-in-out infinite}
+.wgdeco{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px;pointer-events:none}
+.wgsum{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 6px;font-size:1.05em}
+.wggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:6px 0;max-height:46vh;overflow:auto;padding:2px}
+.wgnode{font:inherit;border:0;border-radius:16px;padding:6px 2px;background:#fff;box-shadow:0 4px 0 #e0c8ff;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;position:relative}
+.wgnode .wn{font-size:clamp(26px,6vw,38px)}.wgnode small{font-size:.7em;opacity:.7}.wgnode i{font-style:normal;font-size:.6em;min-height:1em}
+.wgnode.done{background:#e8fbef;box-shadow:0 4px 0 #8be8a8}.wgnode.gold{background:linear-gradient(180deg,#fff7c9,#ffe27a);box-shadow:0 4px 0 #e6b400}
+.wgnode.lock{opacity:.45;filter:grayscale(.6)}.wgnode.boss{background:#ffe9f5}
+.wgcard{text-align:center;margin:2px 0 4px}.wge{font-size:clamp(70px,20vw,120px);line-height:1.05;animation:bob 2.4s ease-in-out infinite}
+.wgw{font-size:clamp(30px,8vw,52px);font-weight:900;color:#e0489e}
+.wgspell{letter-spacing:.12em}.wgblank{display:inline-block;min-width:1em;border-bottom:4px dashed #ff7ac8;color:#ff7ac8}
+.wgslots{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.wgslots .slot{min-width:1.6em;padding:4px 6px;border-radius:14px;background:#f1e9ff;border:3px dashed #c9a7ff;font-size:clamp(26px,7vw,44px);font-weight:900;color:#c9a7ff;text-align:center}
+.wgslots .slot.on{background:#c8f5d8;border:3px solid #6ccf90;color:#0b5b34;animation:gspop .4s ease-out}
+.qopt.wgbig{font-size:clamp(40px,10vw,64px);font-weight:900}
+.qopt.wgpic{font-size:clamp(54px,14vw,90px);animation:bob 2.2s ease-in-out infinite}
+.wgcards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0;max-height:44vh;overflow:auto}
+.wgcards.one{grid-template-columns:repeat(3,1fr);justify-content:center}
+.wgc{font:inherit;border:0;border-radius:14px;padding:6px 2px;background:#fff;box-shadow:0 3px 0 #e0c8ff;display:flex;flex-direction:column;align-items:center;cursor:default}
+.wgc span{font-size:clamp(28px,7vw,42px)}.wgc b{font-size:.72em;color:#e0489e}.wgc.off{opacity:.4}
+.wgc.gold{background:linear-gradient(120deg,#fff7c9,#ffe27a,#fff7c9);background-size:200% 100%;animation:wgshine 2.4s linear infinite;box-shadow:0 3px 0 #e6b400}
+button.wgc{cursor:pointer}
+@keyframes wgshine{to{background-position:-200% 0}}
+.wgchest{font-size:clamp(90px,26vw,150px);text-align:center;cursor:pointer;line-height:1.1;margin:6px 0}
+.wgchest.shk{animation:shake .4s}.wgchest.open{animation:gspop .6s ease-out;cursor:default}
+.wgsky{position:relative;height:46vh;overflow:hidden;border-radius:20px;background:linear-gradient(180deg,#d6f0ff,#fff6fb)}
+.wgfloat{position:absolute;bottom:-90px;font-size:clamp(46px,12vw,72px);border:0;background:none;cursor:pointer;animation:wgrise linear forwards}
+.wgfloat.pop{animation:balpop .4s ease-out forwards}
+@keyframes wgrise{to{transform:translateY(-62vh)}}
+.theme-marvel .wgnode.boss{background:#e6f4ff}

@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v28 · 풍선 천천히·연속 보상',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v29 · 단어 모험(영어 A~Z)',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -261,6 +261,9 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
       <p class="mini">쉬움: 선을 조금 벗어나도 통과 · 어려움: 선을 꼼꼼하게 따라 써야 통과</p>
       ${`<p style="margin:10px 0 2px"><b>${T.hud ? '🦸 영웅이' : '🧚 친구가'} 놀러 오는 횟수</b></p>
       <div class="row" style="margin-bottom:6px">${[['many', '많이'], ['mid', '보통'], ['few', '적게'], ['off', '끄기']].map(([k, t]) => `<button class="bigbtn visbtn" data-v="${k}" style="font-size:.7em;${(save.visit || 'mid') === k ? '' : 'opacity:.45;animation:none'}">${(save.visit || 'mid') === k ? '✔ ' : ''}${t}</button>`).join('')}</div>`}
+      <p style="margin:10px 0 2px"><b>🎮 단어 모험: 따라 말하기</b></p>
+      <div class="row" style="margin-bottom:6px">${[[true, '🎤 켜기'], [false, '끄기 (듣기만)']].map(([k, t]) => `<button class="bigbtn wgbtn" data-v="${k}" style="font-size:.7em;${(save.wgSpeak !== false) === k ? '' : 'opacity:.45;animation:none'}">${(save.wgSpeak !== false) === k ? '✔ ' : ''}${t}</button>`).join('')}</div>
+      ${(() => { const g = save.wg || {}, n = l => Object.keys((g[l] || {}).best || {}).length, wr = Object.entries(g.wrong || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, c]) => `${k.split(':')[1]}(${c}번)`); return `<p class="mini">영어 ${n('en')}/26칸${T.hud ? ` · 한글 ${n('ko')}/10칸` : ''} · 오늘의 단어 ${g.dayN || 0}번${wr.length ? `<br>🔁 자주 틀린 단어: <b>${wr.join(' · ')}</b>` : ''}</p>`; })()}
       <p style="margin:10px 0 2px"><b>🔊 소리 크기</b></p>
       <div class="vols"><label>🎵 음악<input type="range" id="volM" min="0" max="100" value="${Math.round(((save.vol && save.vol.m) ?? 1) * 100)}"></label>
       <label>🔔 효과음·목소리<input type="range" id="volS" min="0" max="100" value="${Math.round(((save.vol && save.vol.s) ?? 1) * 100)}"></label></div>
@@ -274,6 +277,7 @@ $('#btnSfx').onclick = () => { save.sfx = !save.sfx; persist(); Sound.setSfx(sav
     $('#setOrder').onclick = () => { save.free = false; persist(); Sound.play('tap'); closeModal(); renderMap(); };
     $('#setFree').onclick = () => { save.free = true; persist(); Sound.play('magic'); closeModal(); renderMap(); };
     document.querySelectorAll('.diffbtn').forEach(b => b.onclick = () => { save.diff = b.dataset.d; persist(); Sound.play('ting', 2); openSettings(); });
+    document.querySelectorAll('.wgbtn').forEach(b => b.onclick = () => { save.wgSpeak = b.dataset.v === 'true'; persist(); Sound.play('ting', 2); openSettings(); });
     document.querySelectorAll('.visbtn').forEach(b => b.onclick = () => { save.visit = b.dataset.v; persist(); Sound.play('ting', 2); openSettings(); });
     $('#setClose').onclick = () => { Sound.play('tap'); closeModal(); };
     const applyVol = () => { save.vol = { m: $('#volM').value / 100, s: $('#volS').value / 100 }; Sound.setVol(save.vol.m, save.vol.s); persist(); };

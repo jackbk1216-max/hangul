@@ -28,8 +28,17 @@
     { id: 'gm', e: '🧮', h: '🧮', name: '구구단 박사', how: '구구단 퀴즈를 모두 통과해요', t: () => n(save.doneGugu) >= 9 },
     { id: 'ex', e: '➕', h: '📖', name: '더하기·단어', how: hero() ? '단어 공부를 한 번 해요' : '더하기 빼기를 한 번 해요', t: () => n(save.doneCalc) >= 1 || n(save.doneWord) >= 1 },
     { id: 'hs', tp: 1, e: '🔍', h: '🔍', name: '숨바꼭질 왕', how: '숨은 친구 3명을 하루에 모두 찾아요', t: () => (save.hideWin || 0) >= 1 },
-  ];
-  const got =() => { save.stk = save.stk || {}; return save.stk; };
+    { id: 'we5', e: '🔤', h: '🔤', name: '영어 단어 5', how: '단어 모험에서 영어 단어 5칸을 끝내요', t: () => wgN('en') >= 5 },
+    { id: 'we13', e: '🍎', h: '🍎', name: '영어 단어 13', how: '단어 모험에서 영어 단어 13칸을 끝내요', t: () => wgN('en') >= 13 },
+    { id: 'we26', e: '🎓', h: '🎓', name: '영어 단어 박사', how: '단어 모험에서 A~Z를 모두 끝내요', t: () => wgN('en') >= 26 },
+    { id: 'wk5', hero: 1, e: '📖', h: '📖', name: '한글 낱말 5', how: '단어 모험에서 한글 5칸을 끝내요', t: () => wgN('ko') >= 5 },
+    { id: 'wk10', hero: 1, e: '🏅', h: '🏅', name: '한글 낱말 박사', how: '단어 모험에서 한글 10칸을 모두 끝내요', t: () => wgN('ko') >= 10 },
+    { id: 'wgd', e: '✨', h: '✨', name: '황금 카드 5', how: '틀리지 않고 5칸을 끝내요', t: () => ['en', 'ko'].reduce((a, l) => a + Object.keys(((save.wg || {})[l] || {}).gold || {}).length, 0) >= 5 },
+    { id: 'wgb', e: '👑', h: '👑', name: '단어 보스', how: '단어 모험 보스전에서 이겨요', t: () => Object.keys((save.wg || {}).boss || {}).length >= 1 },
+    { id: 'wgn', e: '📅', h: '📅', name: '오늘의 단어 3', how: '오늘의 단어를 3번 해요', t: () => ((save.wg || {}).dayN || 0) >= 3 },
+  ].filter(s => !s.hero || (typeof hero === 'function' && hero()));
+  const wgN = l => Object.keys((((save.wg || {})[l]) || {}).best || {}).length;
+  const got = () => { save.stk = save.stk || {}; return save.stk; };
   const em = s => hero() ? s.h : s.e;
 
   function check() {
