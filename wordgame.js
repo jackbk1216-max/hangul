@@ -270,14 +270,18 @@
   }
   const josaTxt = t => (typeof josa === 'function' ? josa(t, '을', '를') : '를') + ' ';
 
-  // 지도 위쪽에 🎮 버튼
-  function addButton() {
-    const bar = document.querySelector('#map .btns'); if (!bar || document.getElementById('btnWordGame')) return;
-    const b = document.createElement('button'); b.className = 'ibtn'; b.id = 'btnWordGame'; b.setAttribute('aria-label', '단어 모험'); b.textContent = '🎮';
+  // 지도 아래쪽 탭줄(ㄱ·ABC·123·구구단 …)에 🎮 단어 탭을 달아요
+  function addTab() {
+    const t = $('#tabs'); if (!t || document.getElementById('tabWordGame')) return;
+    const n = Object.keys(W().en.best).length, tot = EN_W.length + (HERO ? 10 : 0), nk = HERO ? Object.keys(W().ko.best).length : 0;
+    const b = document.createElement('button'); b.className = 'tab'; b.id = 'tabWordGame';
+    b.innerHTML = `🎮 ${HERO ? '게임' : '단어'}<small>${n + nk}/${tot}</small>`;
     b.onclick = () => { Sound.play('tap'); hub(); };
-    bar.insertBefore(b, bar.firstChild);
+    t.appendChild(b);
   }
-  addButton();
+  const _rt = window.renderTabs;
+  if (typeof _rt === 'function') window.renderTabs = function () { const r = _rt.apply(this, arguments); try { addTab(); } catch (e) { } return r; };
+  try { addTab(); } catch (e) { }
   window.openWordGame = hub;
   window.wgDebug = { bonus, langs }; // 점검용
 })();

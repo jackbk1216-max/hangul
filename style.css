@@ -444,3 +444,6 @@ button.wgc{cursor:pointer}
 .wgfloat.pop{animation:balpop .4s ease-out forwards}
 @keyframes wgrise{to{transform:translateY(-62vh)}}
 .theme-marvel .wgnode.boss{background:#e6f4ff}
+
+/* v30 탭 6개가 좁은 화면에서 한 줄로 */
+@media (max-width:480px){.tabs{gap:4px;padding:0 8px 6px}.tab{font-size:13px;padding:6px 1px;white-space:nowrap}}
