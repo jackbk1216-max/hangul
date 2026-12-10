@@ -19,7 +19,15 @@
       streak = perfect ? streak + 1 : 0;
       const tier = TIERS.find(t => streak >= t[0] && (streak === t[0] || (t[0] === 10 && streak % 10 === 0)));
       // 글자 그림이 춤춰요 (완료 창이 열린 뒤)
-      setTimeout(() => { const h = document.querySelector('#modalCard .halo'); if (h) h.classList.add('hdance'); }, 1000);
+      setTimeout(() => {
+        const h = document.querySelector('#modalCard .halo'); if (h) h.classList.add('hdance');
+        // 틀리지 않고 끝내면 🎈 풍선 보너스 버튼
+        const row = document.querySelector('#modalCard .row');
+        if (perfect && row && !document.getElementById('balBonus') && typeof Balloon !== 'undefined' && Balloon.bonusItems) {
+          const items = Balloon.bonusItems(typeof TR !== 'undefined' ? TR.id : '', 5);
+          if (items && items.length) { const b = document.createElement('button'); b.className = 'bigbtn'; b.id = 'balBonus'; b.style.fontSize = '.8em'; b.style.minWidth = '9em'; b.textContent = '🎈 풍선 보너스'; b.onclick = () => { Sound.play('tap'); closeModal(); Balloon.bonus(items, () => { if (typeof show === 'function') show('map'); }); }; row.insertBefore(b, row.firstChild); }
+        }
+      }, 1000);
       if (tier) setTimeout(() => {
         banner(tier[1], tier[2]);
         try { Sound.play(tier[2] === 'big' ? 'fanfare' : 'ting', 3); } catch (e) { }

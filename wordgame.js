@@ -255,6 +255,10 @@
 
   // ---------- 번쩍 보너스: 15초 동안 떠오르는 그림 중 알맞은 것을 터뜨려요 (벗어나도 벌 없음) ----------
   function bonus(c, after) {
+    if (typeof Balloon !== 'undefined' && Balloon.bonus) { // 풍선 보너스(5문제)로 이어져요
+      const items = Balloon.bonusItems(c.L.id === 'en' ? 'wen' : 'wko', 5);
+      if (items && items.length) { closeModal(); return Balloon.bonus(items, () => { openModal('<h1>🎈 보너스 끝!</h1><p>잘했어요! 이제 상자를 열어요.</p><div class="row"><button class="bigbtn" id="wgGo" ' + btn('green') + '>📦 상자 열기</button></div>'); $('#wgGo').onclick = () => { Sound.play('tap'); after(); }; }); }
+    }
     const my = ++session; c.my = my; const L = c.L, tgt = c.words[0], others = poolOf(L).filter(x => x.t !== tgt.t); let sc = 0, over = false;
     openModal(`<h1>⚡ 번쩍 보너스!</h1><p class="mini" style="font-size:1.1em;opacity:1" id="wgBt">${tgt.t}${L.id === 'en' ? ' ' : josaTxt(tgt.t)}찾아서 터뜨려요! <b id="wgBs">0</b>개</p><div class="wgsky" id="wgSky"></div>`);
     say(tgt, L); const sky = $('#wgSky');
@@ -284,4 +288,5 @@
   try { addTab(); } catch (e) { }
   window.openWordGame = hub;
   window.wgDebug = { bonus, langs }; // 점검용
+  window.WordData = { EN_W, KO_W, HERO }; // 풍선 게임에서 같이 써요
 })();

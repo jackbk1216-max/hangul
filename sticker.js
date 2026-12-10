@@ -35,8 +35,13 @@
     { id: 'wk10', hero: 1, e: '🏅', h: '🏅', name: '한글 낱말 박사', how: '단어 모험에서 한글 10칸을 모두 끝내요', t: () => wgN('ko') >= 10 },
     { id: 'wgd', e: '✨', h: '✨', name: '황금 카드 5', how: '틀리지 않고 5칸을 끝내요', t: () => ['en', 'ko'].reduce((a, l) => a + Object.keys(((save.wg || {})[l] || {}).gold || {}).length, 0) >= 5 },
     { id: 'wgb', e: '👑', h: '👑', name: '단어 보스', how: '단어 모험 보스전에서 이겨요', t: () => Object.keys((save.wg || {}).boss || {}).length >= 1 },
+    { id: 'bp10', e: '🎈', h: '🎈', name: '풍선 10개', how: '풍선을 10개 터뜨려요', t: () => balN() >= 10 },
+    { id: 'bp50', e: '🎉', h: '🎉', name: '풍선 50개', how: '풍선을 50개 터뜨려요', t: () => balN() >= 50 },
+    { id: 'bp100', e: '🏆', h: '🏆', name: '풍선 대장', how: '풍선을 100개 터뜨려요', t: () => balN() >= 100 },
+    { id: 'bpf', e: '💯', h: '💯', name: '풍선 만점', how: '풍선 게임에서 10문제를 모두 맞혀요', t: () => ((save.bal || {}).perfect || 0) >= 1 },
     { id: 'wgn', e: '📅', h: '📅', name: '오늘의 단어 3', how: '오늘의 단어를 3번 해요', t: () => ((save.wg || {}).dayN || 0) >= 3 },
   ].filter(s => !s.hero || (typeof hero === 'function' && hero()));
+  const balN = () => (save.bal || {}).popped || 0;
   const wgN = l => Object.keys((((save.wg || {})[l]) || {}).best || {}).length;
   const got = () => { save.stk = save.stk || {}; return save.stk; };
   const em = s => hero() ? s.h : s.e;

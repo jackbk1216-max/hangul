@@ -447,3 +447,11 @@ button.wgc{cursor:pointer}
 
 /* v30 탭 6개가 좁은 화면에서 한 줄로 */
 @media (max-width:480px){.tabs{gap:4px;padding:0 8px 6px}.tab{font-size:13px;padding:6px 1px;white-space:nowrap}}
+
+/* v31 풍선 속 캐릭터 */
+.bln.wch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 4px 14px;width:clamp(92px,23vw,150px);aspect-ratio:.74}
+.bln .bc{display:block;width:70%;aspect-ratio:1;pointer-events:none}
+.bln .bc .pingbox{width:100%!important;height:100%!important}
+.bln .ba{display:block;font-size:clamp(26px,6.6vw,44px);line-height:1.1;background:#fffd;color:#5a3a7a;border-radius:12px;padding:0 8px;margin-top:-2px;text-shadow:none;pointer-events:none;max-width:92%;overflow:hidden}
+
+
