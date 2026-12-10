@@ -15,3 +15,5 @@ self.addEventListener('fetch', e => {
   // cache:'no-cache' → 브라우저 캐시(최대 10분)를 건너뛰고 항상 새 파일 확인
   e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok && new URL(r.url).origin === location.origin) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r)));
 });
+
+// v31 풍선
