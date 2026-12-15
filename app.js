@@ -1,4 +1,4 @@
-// ===== 티니핑 한글 쓰기 — 메인 로직 =====
+﻿// ===== 티니핑 한글 쓰기 — 메인 로직 =====
 const $ = s => document.querySelector(s);
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 // 테마 설정 T: 티니핑(기본) / 어벤져스 등. 다른 테마는 페이지에서 window.TT 로 덮어써요.
@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v31 · 풍선 터뜨리기 전체',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v32 · 화면 고정',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -806,3 +806,24 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded && !P) { reloaded = true; location.reload(); } });
 }
+
+// ===== 화면 고정: 손가락 두 개로 벌리거나 오므려도, 두 번 연속 눌러도 화면이 커지거나 작아지지 않게 해요 =====
+(function () {
+  const stop = e => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, stop, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault(); });
+  // 혹시 확대가 되어 버렸다면 바로 원래 크기로 되돌려요
+  const vv = window.visualViewport;
+  if (vv) vv.addEventListener('resize', () => {
+    if (vv.scale > 1.01) {
+      const m = document.querySelector('meta[name=viewport]'), c = m.content;
+      m.content = c.replace(/initial-scale=[^,]+/, 'initial-scale=1') + ',minimum-scale=1';
+      setTimeout(() => { m.content = c; window.scrollTo(0, 0); }, 120);
+    }
+  });
+})();
+
+
