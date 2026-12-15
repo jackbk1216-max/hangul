@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v34 · 숫자 500 · 숫자 정확하게',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v35 · 숫자 조금 너그럽게',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -387,12 +387,12 @@ function evaluate(Eraw, Uraw) {
   if (pre / U.length < D[2]) return 'shape';
   if (P && P.digit) { // 숫자는 더 꼼꼼하게: 7을 1처럼 쓰는 것을 막아요 (너무 좁게 썼거나, 꺾이는 곳을 지나지 않으면 다시)
     const span = (a, k) => Math.max(...a.map(p => p[k])) - Math.min(...a.map(p => p[k]));
-    for (const k of [0, 1]) { const se = span(Eraw, k); if (se >= 14 && span(Uraw, k) < se * 0.55) return 'span'; }
+    for (const k of [0, 1]) { const se = span(Eraw, k); if (se >= 14 && span(Uraw, k) < se * 0.45) return 'span'; }
     for (let i = 1; i < Eraw.length - 1; i++) {
       const a = [Eraw[i][0] - Eraw[i - 1][0], Eraw[i][1] - Eraw[i - 1][1]], b = [Eraw[i + 1][0] - Eraw[i][0], Eraw[i + 1][1] - Eraw[i][1]];
       const la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]); if (la < 4 || lb < 4) continue;
       const turn = Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (la * lb)))) * 180 / Math.PI;
-      if (turn > 50 && minD(Eraw[i], Uraw) > Math.max(9, 17 * sc)) return 'corner';
+      if (turn > 50 && minD(Eraw[i], Uraw) > Math.max(11, 20 * sc)) return 'corner';
     }
   }
   return 'ok';
@@ -851,6 +851,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
   });
 })();
+
 
 
 
