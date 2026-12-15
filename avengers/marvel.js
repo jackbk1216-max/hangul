@@ -328,7 +328,7 @@ const HERO_DESC = {
 };
 const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v20 · 화면 고정',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v22 · 숫자 500 · 숫자 정확하게',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -385,4 +385,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const end = () => { b.classList.add('off'); setTimeout(() => b.remove(), 600); };
   b.addEventListener('click', end); setTimeout(end, 2300);
 });
+
+
 
