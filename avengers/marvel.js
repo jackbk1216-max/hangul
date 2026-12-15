@@ -1,4 +1,4 @@
-// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
+﻿// ===== 어벤져스 테마: 영웅 캐릭터(직접 그린 그림) + 코스 구성 + 문구 =====
 // 이 파일은 data.js / data2.js / audio.js / art.js 다음, app.js 앞에서 실행돼요.
 // 그림은 아래 heroSvg()가 그려요. 공식 이미지를 쓰고 싶으면 영웅 객체에 img:'파일경로' 를 넣으면 돼요.
 
@@ -328,7 +328,7 @@ const HERO_DESC = {
 };
 const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v19 · 풍선 터뜨리기 전체',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v20 · 화면 고정',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
@@ -385,3 +385,4 @@ document.addEventListener('DOMContentLoaded', () => {
   const end = () => { b.classList.add('off'); setTimeout(() => b.remove(), 600); };
   b.addEventListener('click', end); setTimeout(end, 2300);
 });
+
