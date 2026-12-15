@@ -6,7 +6,7 @@ const T = Object.assign({
   key: 'tp_hangul_v1', noVoice: false, movie: true,
   repsTitle: '💖 대표 친구들', friendsTitle: '🌸 티니핑 친구들', freshTitle: '✨ 새 티니핑 친구들 (ABC·123에서 만나요)',
   crowd: '티니핑 친구들', dressWhat: '새 옷으로 갈아입었어요!', numSec: '🔢 숫자 친구들 (1~9, 0)',
-  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v32 · 화면 고정',
+  numGrad: '1부터 9, 그리고 0까지<br><b>숫자 10개를 모두 썼어요!</b>', ver: 'v34 · 숫자 500 · 숫자 정확하게',
   repLines: {
     diana: ['반짝반짝! 같이 써볼까요?', '내 왕관이 점점 빛나요 ✨', '천천히 쓱쓱~ 할 수 있어요!'],
     hachu: ['사랑의 힘으로 쓱쓱! 💖', '하츄핑이 응원해요!', '오늘도 한 글자 도전!'],
@@ -385,8 +385,31 @@ function evaluate(Eraw, Uraw) {
   if (cov / E.length < D[1]) return 'cover';
   let pre = 0; for (const q of U) if (minD(q, E) <= 25 * sc) pre++;
   if (pre / U.length < D[2]) return 'shape';
+  if (P && P.digit) { // 숫자는 더 꼼꼼하게: 7을 1처럼 쓰는 것을 막아요 (너무 좁게 썼거나, 꺾이는 곳을 지나지 않으면 다시)
+    const span = (a, k) => Math.max(...a.map(p => p[k])) - Math.min(...a.map(p => p[k]));
+    for (const k of [0, 1]) { const se = span(Eraw, k); if (se >= 14 && span(Uraw, k) < se * 0.55) return 'span'; }
+    for (let i = 1; i < Eraw.length - 1; i++) {
+      const a = [Eraw[i][0] - Eraw[i - 1][0], Eraw[i][1] - Eraw[i - 1][1]], b = [Eraw[i + 1][0] - Eraw[i][0], Eraw[i + 1][1] - Eraw[i][1]];
+      const la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]); if (la < 4 || lb < 4) continue;
+      const turn = Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (la * lb)))) * 180 / Math.PI;
+      if (turn > 50 && minD(Eraw[i], Uraw) > Math.max(9, 17 * sc)) return 'corner';
+    }
+  }
   return 'ok';
 }
+// 숫자 쓰는 방법 안내 (한 자리)
+const DIGIT_TIP = {
+  '0': '0은 위에서 시작해서 왼쪽으로 동그랗게 한 바퀴!',
+  '1': '1은 위에서 시작해서 아래로 쭉! 위에 작은 꼬리가 있어요.',
+  '2': '2는 위에서 동그랗게 돌고, 왼쪽 아래로 내려와서 오른쪽으로 쭉!',
+  '3': '3은 위쪽 동그라미, 아래쪽 동그라미, 두 번 둥글게!',
+  '4': '4는 비스듬히 내려와서 오른쪽으로 쭉, 그다음 위에서 아래로 쭉!',
+  '5': '5는 가로로 쭉, 아래로 내려와서 동그랗게!',
+  '6': '6은 비스듬히 내려와서 아래에서 동그랗게 말아요!',
+  '7': '7은 위에서 가로로 쭉! 그다음 왼쪽 아래로 비스듬히 내려와요!',
+  '8': '8은 위에서 시작해서 동그라미를 두 개 겹쳐 그려요!',
+  '9': '9는 위에서 동그라미를 그리고 아래로 쭉 내려와요!',
+};
 
 function resizeBoard() {
   const st = $('.stage'); if (!st) return;
@@ -404,7 +427,7 @@ function sayLetter(i, onend) {
   const L = LEVELS_RAW[i], p = pitchOf(i);
   if (TR.id === 'ko') return Sound.speak(`${L[1]}! ${L[2]} 할 때 ${L[1]}.`, p, .88, onend);
   if (TR.id === 'en') return Sound.speak(`${L[1]}!`, p, .88, () => Sound.speak(`${EN_SAY[L[0]]}. ${L[0]} for ${L[4]}.`, 1.1, .8, onend, 'en-US'));
-  if (TR.id === 'n100') return Sound.speak(`${L[1]}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
+  if (TR.id === 'n100') return Sound.speak(L[1] === L[2] ? `${L[1]}!` : `${L[1]}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
   return Sound.speak(`${L[0]}${josa(L[1], '은', '는')} ${L[1]}, ${numKo(L[0])}! ${L[2]}!`, p, .88, () => Sound.speak(`${L[4]}.`, 1.1, .8, onend, 'en-US'));
 }
 // 숫자 판: 10칸씩 한 줄, 숫자만큼 불이 켜져요 (10개씩 묶음 + 낱개를 눈으로 보기)
@@ -416,6 +439,7 @@ function numViz(n) {
 function introHtml(L) {
   if (TR.id === 'ko') return `<p>${L[3]} ${L[2]} 할 때 <b>${L[1]}</b>!</p>`;
   if (TR.id === 'en') return `<p>${L[3]} <b>${L[4]}</b> 의 <b>${L[0]}</b>!</p>`;
+  if (TR.id === 'n100' && +L[0] > 100) { const n = +L[0], h = Math.floor(n / 100), r = n % 100; return (r ? numViz(r) : '') + `<p class="mini" style="font-size:1.1em;opacity:.85">${L[0]} = ${L[1]} · ${L[4]}<br>${h}백${r ? ' + ' + r : ' (백이 ' + h + '개!)'}</p>`; }
   if (TR.id === 'n100') { const n = +L[0], t = Math.floor(n / 10), o = n % 10; return numViz(n) + `<p class="mini" style="font-size:1.1em;opacity:.85">${L[0]} = ${L[1]} · ${L[2]} · ${L[4]}<br>${n === 100 ? '10개씩 10줄!' : (t ? `10개씩 ${t}줄 + ${o ? o + '개' : '딱 맞아요'}` : `${o}개`)}</p>`; }
   return `<p>${L[3]} ${L[2]}!</p><p class="mini" style="font-size:1.1em;opacity:.8">${L[0]} = ${L[1]} · ${numKo(L[0])} · ${L[4]}</p>`;
 }
@@ -439,11 +463,12 @@ $('#btnHear').onclick = () => { if (P) { Sound.play('tap'); sayLetter(P.idx); } 
 // opts(선택): 구구단처럼 "정해진 글자 하나만 한 번" 따라 쓸 때 — {glyph, eq, rounds, say, onDone, onBack}
 function beginWriting(i, opts) {
   const L = LEVELS_RAW[i] || ['', '', '', ''], glyph = opts && opts.glyph ? opts.glyph : L[0];
-  P = { idx: i || 0, strokes: S[glyph], rounds: (opts && opts.rounds) || 3, custom: opts || null, round: 0, si: 0, fails: 0, hints: 0, completed: [], cur: null, pid: null, parts: [], demo: null, hint: false, lock: false, t: 0, flash: 0 };
+  P = { idx: i || 0, strokes: S[glyph], digit: /^[0-9]+$/.test(glyph), glyph, rounds: (opts && opts.rounds) || 3, custom: opts || null, round: 0, si: 0, fails: 0, hints: 0, completed: [], cur: null, pid: null, parts: [], demo: null, hint: false, lock: false, t: 0, flash: 0 };
   $('#lgl').textContent = opts && opts.eq ? opts.eq : L[0]; $('#lnm').textContent = opts && opts.eq ? '' : L[1]; $('#lex').textContent = opts && opts.emoji ? opts.emoji : L[3];
   $('#playPing').innerHTML = Art.html(opts ? DIANA : charOf(i), 0, 68);
   show('play'); drawRounds();
-  setTimeout(() => say((opts && opts.say) || '화살표를 따라 써요!', (opts && opts.say) || '화살표를 따라서 써볼까요? 반짝이는 점에서 시작!'), 300);
+  const tip = P.digit && !opts ? (glyph.length === 1 ? DIGIT_TIP[glyph] : '숫자를 앞에서부터 하나씩 차례로 써요!') : '';
+  setTimeout(() => say((opts && opts.say) || tip || '화살표를 따라 써요!', (opts && opts.say) || (tip ? tip + ' 반짝이는 점에서 시작!' : '화살표를 따라서 써볼까요? 반짝이는 점에서 시작!')), 300);
 }
 function drawRounds() {
   const r = $('#rounds'); r.innerHTML = '';
@@ -529,8 +554,9 @@ function strokeFail(res) {
   if (P.f >= 5) { say(`${DIANA.name}${josa(DIANA.name, '이', '가')} 도와줬어요!`, voiced ? false : `괜찮아요! ${DIANA.name}${josa(DIANA.name, '이', '가')} 도와줄게요!`); strokeOk(null, true); return; }
   if (P.f === 3) { P.hints++; say('이렇게 쓱~ 해봐요!', voiced ? false : '이렇게 쓰는 거예요. 잘 보세요!'); startDemo(); return; }
   if (P.f === 2) { P.hint = true; }
-  const msg = res === 'start' ? '반짝이는 점에서 시작해요!' : res === 'end' ? '끝까지 쭉~ 써요!' : rnd(CHEER);
-  say(msg, (P.f === 2 && !voiced) ? msg : false);
+  const dg = (res === 'span' || res === 'corner' || res === 'shape') && P.digit && P.glyph.length === 1;
+  const msg = dg ? DIGIT_TIP[P.glyph] : res === 'span' || res === 'corner' ? '모양을 잘 보고 화살표를 따라가요!' : res === 'start' ? '반짝이는 점에서 시작해요!' : res === 'end' ? '끝까지 쭉~ 써요!' : rnd(CHEER);
+  say(msg, ((P.f === 2 || (dg && P.f === 1)) && !voiced) ? msg : false);
 }
 function startDemo() {
   P.demo = { t: 0, pts: resample(P.strokes[P.si], 40) }; P.hint = true;
@@ -825,5 +851,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
   });
 })();
+
+
 
 

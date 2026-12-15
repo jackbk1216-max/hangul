@@ -1,4 +1,4 @@
-// ===== 🎈 풍선 터뜨리기 (공용): 소리를 듣고 맞는 풍선을 찾아 터뜨려요 =====
+﻿// ===== 🎈 풍선 터뜨리기 (공용): 소리를 듣고 맞는 풍선을 찾아 터뜨려요 =====
 // 한글·ABC·숫자·구구단·영어 단어·(아이언맨) 한글 낱말 + 끝낼 때 나오는 풍선 보너스
 const Balloon = (function () {
   const K = typeof Kit !== 'undefined' ? Kit : null;
@@ -19,7 +19,7 @@ const Balloon = (function () {
     document.body.appendChild(box);
     const end = () => box.remove();
     $('#balX').onclick = () => { Sound.play('tap'); K.bump(); end(); if (o.back) o.back(); };
-    const say = it => Sound.speak(it.say, 1.2, .9, null, it.lang || 'ko-KR');
+    const say = it => Sound.speak(it.say, 1.2, .9, it.twice ? () => setTimeout(() => { if (K.alive(my)) Sound.speak(it.say, 1.2, .9, null, it.lang || 'ko-KR'); }, 500) : null, it.lang || 'ko-KR');
     function nextQ() {
       if (!K.alive(my)) return end();
       if (q >= o.items.length) { end(); return finish(); }
@@ -33,7 +33,7 @@ const Balloon = (function () {
       vals.forEach((v, k) => {
         const b = document.createElement('button'); b.className = 'bln'; b.style.left = lanes[k] + '%';
         const ch = heroes[(k + q) % Math.max(1, heroes.length)];
-        b.innerHTML = ch ? `<span class="bc">${Art.html(ch, 0, 64)}</span><span class="ba">${v.h}</span>` : v.h;
+        b.innerHTML = ch ? `<span class="bc">${Art.html(ch, 0, 64)}</span><span class="ba${/[가-힣]{3,}/.test(v.h) ? ' long' : ''}">${v.h}</span>` : v.h;
         if (ch) b.classList.add('wch');
         b.style.background = `radial-gradient(circle at 35% 30%,#fff9,${COLS[(q + k) % COLS.length]} 60%)`;
         b.style.animationDuration = (d0 + Math.random() * (d1 - d0)) + 's'; b.style.animationDelay = (k * .45) + 's';
@@ -71,13 +71,13 @@ const Balloon = (function () {
   const SUBJ = {
     ko: { icon: '🌸', name: '한글 자음·모음', ok: () => !!TRACKS.ko, items(n) { const L = TRACKS.ko.levels, ix = poolIdx('ko', 24), gl = ix.map(i => L[i][0]); return pickN(ix, n).map(i => mk(L[i][1], '🔊', L[i][0], gl, { reveal: L[i][1] })); } },
     en: { icon: '🔤', name: 'ABC 알파벳', ok: () => !!TRACKS.en, items(n) { const ix = poolIdx('en', 26), gl = ix.map(i => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]); return pickN(gl, n).map(c => mk(c, '🔊', c, gl, { lang: 'en-US', reveal: c })); } },
-    num: { icon: '🔢', name: '숫자', ok: () => true, items(n) { const mx = Math.max(10, Math.min(100, doneN('n100') + 6)), all = Array.from({ length: mx }, (_, i) => i + 1); return pickN(all, n).map(v => mk(v <= 10 ? NATIVE[v - 1] : String(v), '🔊', String(v), all.map(String), { reveal: v <= 10 ? NATIVE[v - 1] : String(v) })); } },
+    num: { icon: '🔢', name: '숫자', ok: () => true, items(n) { const mx = Math.max(10, Math.min(500, doneN('n100') + 6)), all = Array.from({ length: mx }, (_, i) => i + 1); return pickN(all, n).map(v => mk(v <= 10 ? NATIVE[v - 1] : String(v), '🔊', String(v), all.map(String), { reveal: v <= 10 ? NATIVE[v - 1] : String(v) })); } },
     gugu: { icon: '✖️', name: '구구단', ok: () => !!TRACKS.gugu, items(n) {
       const dans = poolIdx('gugu', 8).map(i => i + 2), out = [];
       for (let k = 0; k < n; k++) { const a = rnd(dans), b = 1 + Math.floor(Math.random() * 9), p = a * b; const w = Array.from(new Set([p + a, p - a, p + b, p - b, p + 1, p - 1])).filter(x => x > 0 && x !== p); out.push({ say: `${a} 곱하기 ${b}`, q: `${a} × ${b} = ?`, ans: String(p), wrong: sample(w, 3).map(String), reveal: `${a} 곱하기 ${b}, ${p}` }); }
       return out; } },
     wen: { icon: '🍎', name: '영어 단어', ok: () => !!window.WordData, items(n) { const W = window.WordData.EN_W, st = (save.wg && save.wg.en && save.wg.en.best) || {}, ix = Object.keys(st).map(Number), use = ix.length >= 4 ? ix : [0, 1, 2, 3, 4, 5, 6, 7], em = use.map(i => W[i][2]); return pickN(use, n).map(i => mk(W[i][1], '🔊', W[i][2], em, { lang: 'en-US', reveal: W[i][1] })); } },
-    wko: { icon: '🐱', name: '한글 낱말', ok: () => !!(window.WordData && window.WordData.HERO), items(n) { const W = window.WordData.KO_W, st = (save.wg && save.wg.ko && save.wg.ko.best) || {}, ix = Object.keys(st).map(Number).flatMap(s => [s * 3, s * 3 + 1, s * 3 + 2]), use = ix.length >= 4 ? ix : [0, 1, 2, 3, 4, 5, 6, 7], em = use.map(i => W[i][1]); return pickN(use, n).map(i => mk(W[i][0], '🔊', W[i][1], em, { reveal: W[i][0] })); } },
+    wko: { icon: '🐱', name: '한글 낱말', ok: () => !!(window.WordData && window.WordData.HERO), items(n) { const W = window.WordData.KO_W, st = (save.wg && save.wg.ko && save.wg.ko.best) || {}, ix = Object.keys(st).map(Number).flatMap(s => [s * 3, s * 3 + 1, s * 3 + 2]), use = ix.length >= 4 ? ix : [0, 1, 2, 3, 4, 5, 6, 7], em = use.map(i => W[i][0]); return pickN(use, n).map(i => mk(W[i][0], '🔊', W[i][0], em, { reveal: W[i][0], twice: true })); } },
   };
   const subjects = () => Object.keys(SUBJ).filter(k => SUBJ[k].ok());
   // 지금 하고 있는 항목에 맞는 문제 (보너스용). 없으면 null
@@ -127,3 +127,6 @@ const Balloon = (function () {
   addButton();
   return { play, bonus, menu, bonusItems, SUBJ };
 })();
+
+
+
