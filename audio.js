@@ -137,7 +137,34 @@ const Sound = (() => {
   CALM_T.concat(CALM_H).forEach(s => { s.calm = true; s.loopBars = 16; });
   TINI.loopBars = 16; HERO.loopBars = 16;
   let SONG = CALM_T[0], theme = 'tini', lastN = '', mi = 3;
+  // ---- 🎄 캐럴 (오래된 전래 멜로디): 크리스마스 기간에 xmas.js 가 켜요 ----
+  const J1 = ['E5 - E5 - E5 - - -', 'E5 - E5 - E5 - - -', 'E5 - G5 - C5 - - D5', 'E5 - - - - - - -', 'F5 - F5 - F5 - - F5', 'F5 - E5 - E5 - E5 E5'];
+  const D1 = ['G5 - - F5 E5 - D5 -', 'C5 - D5 - E5 - C5 -'], D2 = ['D5 E5 F5 D5 E5 - - D5', 'C5 - B4 - C5 - - -'];
+  // L: 한 마디의 8분음표 수 (4박자 8, 3박자 6) · o: 옥타브 올림
+  const N1 = ['G4 - - A4 G4 -', 'E4 - - - - -'], N2 = ['A4 - - - A4 -', 'C5 - - B4 A4 -', ...N1];
+  const CAROLS = [
+    { n: 'jingle', bpm: 116, m: [...J1, 'E5 - D5 - D5 - E5 -', 'D5 - - - G5 - - -', ...J1, 'G5 - G5 - F5 - D5 -', 'C5 - - - - - - -'], c: 'CCCCFCGGCCCCFCGC' },
+    { n: 'wish', bpm: 132, L: 6, m: ['C5 - C5 D5 C5 B4', 'A4 - A4 - A4 -', 'D5 - D5 E5 D5 C5', 'B4 - G4 - G4 -', 'E5 - E5 F5 E5 D5', 'C5 - A4 - G4 G4', 'A4 - D5 - B4 -', 'C5 - - - G4 -', 'C5 - C5 - C5 -', 'B4 - - - B4 -', 'C5 - B4 - A4 -', 'G4 - - - D5 -', 'E5 - D5 - C5 -', 'G5 - G4 - G4 G4', 'A4 - D5 - B4 -', 'C5 - - - G4 -'], c: 'CFDGEAGCCGDGCCGC' },
+    { n: 'deck', bpm: 112, m: [...D1, ...D2, ...D1, ...D2, 'D5 - - E5 F5 - D5 -', 'E5 - - F5 G5 - D5 -', 'E5 F#5 G5 - A5 B5 C6 -', 'B5 - A5 - G5 - - -', ...D1, 'A5 A5 A5 A5 G5 - - F5', 'E5 - D5 - C5 - - -'], c: 'CCGCCCGCGCGGCCFC' },
+    { n: 'silent', bpm: 92, L: 6, o: 2, soft: true, m: [...N1, ...N1, 'D5 - - - D5 -', 'B4 - - - - -', 'C5 - - - C5 -', 'G4 - - - - -', ...N2, ...N2, 'D5 - - - D5 -', 'F5 - - D5 B4 -', 'C5 - - - - -', 'E5 - - - - -', 'C5 - G4 - E4 -', 'G4 - - F4 D4 -', 'C4 - - - - -', '- - - - - -'], c: 'CCCCGGCCFFCCFFCCGGCCCGCC' },
+  ].map(s => Object.assign({ L: 8, o: 1 }, s, { carol: true, loopBars: s.m.length, m: s.m.map(b => b.split(' ')) }));
+  const CTRI = { C: ['C3', 'E4', 'G4'], F: ['F3', 'F4', 'A4'], G: ['G3', 'D4', 'G4'], D: ['D3', 'F#4', 'A4'], E: ['E3', 'G#4', 'B4'], A: ['A3', 'E4', 'C5'] };
+  let carols = false, carolN = 0;
+  function setCarols(on) { carols = !!on; carolN = 0; }
+  function scheduleCarol(STEP) {
+    const L = SONG.L, bar = Math.floor(step / L) % SONG.m.length, s = step % L, m = SONG.m[bar][s], ch = CTRI[SONG.c[bar]];
+    if (m !== '-') { const f = nf(m) * SONG.o; bell(f, nextTime, SONG.soft ? 1.6 : 1, 0.6, bgmG); tone(f / 2, nextTime, 0.45, 'triangle', 0.2, bgmG); }
+    if (s === 0 || (L === 8 && s === 4)) tone(nf(ch[0]), nextTime, 0.5, 'triangle', 0.3, bgmG);
+    if (s % 2 === 0 && s && s !== L / 2) { tone(nf(ch[1]), nextTime, 0.3, 'sine', 0.13, bgmG); tone(nf(ch[2]), nextTime, 0.3, 'sine', 0.13, bgmG); }
+    if (!SONG.soft && s % 2 === 0) { noise(nextTime, 0.07, 7500, 0.12, bgmG, 2); noise(nextTime + STEP / 2, 0.04, 8500, 0.05, bgmG, 2); } // 썰매 방울
+    nextTime += STEP; step++;
+  }
+  function playCarol(n) { // 고른 캐럴을 처음부터 바로 틀어요 (끝나면 다음 캐럴로)
+    const i = CAROLS.findIndex(c => c.n === n); if (i < 0 || !ensure()) return;
+    stopMusic(); st.music = true; started = true; carols = true; carolN = i; startSynth();
+  }
   function pickSong() {
+    if (carols) { SONG = CAROLS[carolN++ % CAROLS.length]; step = 0; return; }
     const list = theme === 'hero' ? CALM_H : CALM_T;
     let s; // 가끔(8번에 1번)만 신나는 원래 곡이 나와요
     if (Math.random() < 0.12) s = theme === 'hero' ? HERO : TINI;
@@ -178,8 +205,9 @@ const Sound = (() => {
 
   function schedule() {
     while (nextTime < ctx.currentTime + 0.35) {
-      if (step % 8 === 0 && step / 8 >= SONG.loopBars) pickSong();
+      const BL = SONG.L || 8; if (step % BL === 0 && step / BL >= SONG.loopBars) pickSong();
       const STEP = 60 / SONG.bpm / 2;
+      if (SONG.carol) { scheduleCarol(STEP); continue; }
       if (SONG.calm) { scheduleCalm(STEP); continue; }
       if (SONG.lead === 'brass') { scheduleHero(STEP); continue; }
       const bar = Math.floor(step / 8) % 16, s = step % 8, chord = TRI[PROG[bar]];
@@ -325,5 +353,5 @@ const Sound = (() => {
     if (!st.sfx || !('speechSynthesis' in window)) return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text), v = koVoice; u.lang = lang; if (v) u.voice = v; u.pitch = Math.max(.1, Math.min(2, pitch)); u.rate = rate; u.volume = sfxVol; speechSynthesis.speak(u); } catch (e) { }
   }
-  const hush = on => { try { duckTo(!on, 0.2); } catch (e) { } };  return { st, startSong, stopBeat, nextBarMs, beatMs, songNote, word, hush, play, speak, setVol, setSong, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
+  const hush = on => { try { duckTo(!on, 0.2); } catch (e) { } };  return { st, startSong, stopBeat, nextBarMs, beatMs, songNote, word, hush, play, speak, setVol, setSong, setCarols, playCarol, loadVoices, playVoice, voiceDur, startMusic, stopMusic, setMusic, unlock, probeFile, setSfx(v) { st.sfx = v; if (!v && 'speechSynthesis' in window) speechSynthesis.cancel(); } };
 })();

@@ -1,0 +1,46 @@
+/* ===== 🎄 크리스마스 버전 (body.xmas 일 때만 적용) ===== */
+.xmas:not(.theme-marvel){background:linear-gradient(170deg,#a3bcff 0%,#d3c4ff 48%,#ffe3f3 100%)}
+.xmas #bg{display:none}
+.xsnow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.xsnow i{position:absolute;top:0;border-radius:50%;background:#fff;opacity:.9;font-style:normal;animation:xfall linear infinite;will-change:transform}
+.xsnow .fl{background:none;color:#fff;line-height:1}
+@keyframes xfall{from{transform:translate3d(0,-6vh,0)}to{transform:translate3d(var(--dx),106vh,0) rotate(200deg)}}
+/* 전구: 시작·지도에서만 (쓰는 중에는 숨겨요) */
+.xlights{position:fixed;left:0;right:0;top:var(--safe-t);height:30px;display:none;z-index:2;pointer-events:none;overflow:hidden}
+.xmas[data-scr=start] .xlights,.xmas[data-scr=map] .xlights{display:flex}
+.xlights span{flex:1 0 62px;position:relative;height:30px}
+.xlights svg{position:absolute;inset:0;width:100%;height:24px}
+.xlights b{position:absolute;left:50%;top:9px;width:11px;height:16px;margin-left:-5px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:xblink 1.5s ease-in-out infinite}
+@keyframes xblink{50%{opacity:.4}}
+.xmas #map{padding-top:calc(var(--safe-t) + 26px)}
+/* 시작 화면 */
+.xmerry{display:inline-block;font-size:clamp(18px,3.4vw,32px);color:#fff;background:linear-gradient(90deg,#d8343f,#1f9254);border:3px solid #fff;border-radius:999px;padding:4px 20px;margin-bottom:10px;box-shadow:0 5px 14px #0003}
+.xground{position:absolute;left:0;right:0;bottom:0;height:15vh;z-index:-1;pointer-events:none}
+.xground svg{position:absolute;inset:0;width:100%;height:100%}
+.xground span{position:absolute;line-height:1}
+.xground .a{left:3%;bottom:30%;font-size:12vh}.xground .b{left:16%;bottom:12%;font-size:7vh}
+.xground .c{right:17%;bottom:12%;font-size:6vh}.xground .d{right:3%;bottom:26%;font-size:14vh}
+.xmas .tip,.xmas .ver{position:relative}
+.xmas:not(.theme-marvel) #start .tip{color:#3b2a66;opacity:1}
+/* 산타 모자 */
+.xmas .trio .pingbox:before,.xmas .mascot-s .pingbox:before,.xmas .halo .pingbox:before{content:"";position:absolute;z-index:4;left:-6%;top:-17%;width:50%;aspect-ratio:1.2;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 2px 2px #0004);
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M20 78C22 40 48 10 78 14c22 3 32 22 30 42-8-14-16-18-24-16 8 12 12 24 12 38z' fill='%23dc2f3c'/%3E%3Cpath d='M78 14c22 3 32 22 30 42-8-14-16-18-24-16-2-10-4-18-6-26z' fill='%23b51f2d'/%3E%3Crect x='10' y='70' width='96' height='24' rx='12' fill='%23fff'/%3E%3Ccircle cx='107' cy='60' r='12' fill='%23fff'/%3E%3C/svg%3E")}
+.xmas .trio .mid .pingbox:before{width:38%;top:-9%;left:2%}
+/* 트리 버튼 */
+.xtreebtn{position:fixed;left:12px;bottom:calc(12px + var(--safe-b));z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;width:clamp(62px,9vw,84px);height:clamp(62px,9vw,84px);border:0;border-radius:50%;font:inherit;font-size:clamp(28px,4.4vw,42px);line-height:1;color:#14653b;background:linear-gradient(180deg,#fff,#d8f7e4);box-shadow:0 5px 0 #7cc79b,0 8px 16px #0003;cursor:pointer}
+.xmas[data-scr=map] .xtreebtn{display:flex}
+.xtreebtn span{font-size:clamp(11px,1.8vw,15px);margin-top:2px}
+.xtreebtn em{position:absolute;right:-4px;top:-4px;min-width:26px;padding:0 6px;border-radius:13px;background:#dc2f3c;color:#fff;font-size:15px;line-height:26px;font-style:normal}
+.xtreebtn:active{transform:translateY(3px)}
+/* 트리 꾸미기 창 */
+.xmsg{margin:2px 0 6px;font-size:clamp(16px,2.8vw,22px)}
+.xtreebox{background:linear-gradient(180deg,#24386f,#6d86c9);border-radius:24px;padding:6px}
+#xtree{display:block;margin:0 auto;height:min(35dvh,400px);max-width:100%;cursor:pointer;touch-action:manipulation}
+#xtree text{pointer-events:none}
+.xb{animation:xblink 1.4s ease-in-out infinite}
+.xstar{animation:xblink 2.4s ease-in-out infinite}
+.xtray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 4px}
+.xtray button{font-size:26px;line-height:1;min-height:46px;border:3px solid transparent;border-radius:14px;background:#eef3ff;cursor:pointer}
+.xtray button.on{border-color:#dc2f3c;background:#fff}
+.xmas #modalCard .xgot{margin:8px 0;padding:6px 12px;border-radius:14px;background:#dff6e8;color:#14653b}
+@media(prefers-reduced-motion:reduce){.xsnow i{animation-duration:40s!important}.xlights b,.xb,.xstar{animation:none}}

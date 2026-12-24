@@ -286,6 +286,9 @@ delete TRACKS.calc;
 const WORD_LEVELS = Object.keys(WORDS).map(c => { const l = TRACKS.ko.levels.find(x => x[0] === c); return [c, l ? l[1] : c, WORDS[c].map(w => w[0]).join(' · '), WORDS[c][0][1], 'Words']; }).concat([['★', '섞어서', '도전!', '🏆', 'Challenge']]);
 TRACKS.word = { id: 'word', label: '단어', levels: WORD_LEVELS, chars: mixChars(WORD_LEVELS.length, 3), base: WORD_LEVELS.length, lang: 'ko-KR', doneKey: 'doneWord', gradKey: 'gradWord', special: 'word', boss: true };
 
+// 숫자는 500까지 있어요: 101~500에도 영웅을 이어서 배치 (1~100과 다른 코스 배치는 그대로)
+TRACKS.n100.chars = TRACKS.n100.chars.concat(mixChars(TRACKS.n100.levels.length - TRACKS.n100.chars.length, 5));
+
 // 시즌 친구 / 영화 친구는 없어요
 const EXTRA = [], EXTRA_SEASONS = [];
 
@@ -328,7 +331,7 @@ const HERO_DESC = {
 };
 const descBase = id => /^iron|^mk/.test(id) ? 'diana' : /^sp/.test(id) ? 'spidey' : /^th/.test(id) ? 'aurora' : /^hulk/.test(id) ? 'hulk' : /^st/.test(id) ? 'strange' : id;const countPerfect = () => Object.values(TRACKS).reduce((s, t) => s + Object.values(save[t.doneKey]).filter(d => d && d.perfect).length, 0);
 window.TT = {
-  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v23 · 숫자 조금 너그럽게',
+  key: 'tp_hangul_avengers_v1', noVoice: true, movie: false, ver: 'v26 · 크리스마스 캐럴 🎄',
   bgEmoji: ['⚡', '✨', '💥', '🔹', '⭐', '🔸'],
   // 자비스 HUD 효과: 글로우 잉크, 리펄서 링, 스캔 선, 콤보, 불꽃 꼬리
   fx: {
